@@ -152,6 +152,22 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "sampaioelite"
+      ],
+      "parts": [
+        {
+          "text": "SampaioElite",
+          "color": "#0000FF"
+        },
+        {
+          "text": "PRO",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
     }
   ],
   "banned": []
