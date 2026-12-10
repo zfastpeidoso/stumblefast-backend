@@ -157,6 +157,22 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "limaxp7"
+      ],
+      "parts": [
+        {
+          "text": "Limaxp7",
+          "color": "#FF0000"
+        },
+        {
+          "text": "[CC]",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
     }
   ],
   "banned": []
