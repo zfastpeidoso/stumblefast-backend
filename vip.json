@@ -43,53 +43,6 @@
     },
     {
       "names": [
-        "kzin"
-      ],
-      "parts": [
-        {
-          "text": "kzin",
-          "color": "#FFFFFF"
-        },
-        {
-          "text": "[BOSS]",
-          "color": "#000000",
-          "sup": true
-        },
-        {
-          "text": "[CC]",
-          "color": "#FFFF00",
-          "sup": true
-        }
-      ]
-    },
-    {
-      "names": [
-        "dkz"
-      ],
-      "parts": [
-        {
-          "text": "dkz ",
-          "color": "#8A2BE2"
-        },
-        {
-          "text": "[W]",
-          "color": "#FFFF00"
-        }
-      ]
-    },
-    {
-      "names": [
-        "p-x_kenny"
-      ],
-      "parts": [
-        {
-          "text": "p-x_kenny",
-          "color": "#FFFFFF"
-        }
-      ]
-    },
-    {
-      "names": [
         "mts_tsola"
       ],
       "parts": [
