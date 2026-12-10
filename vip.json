@@ -62,22 +62,6 @@
     },
     {
       "names": [
-        "tx 09"
-      ],
-      "parts": [
-        {
-          "text": "TX 09",
-          "color": "#9900FF"
-        },
-        {
-          "text": "GULOSO",
-          "color": "#FFFF00",
-          "sup": true
-        }
-      ]
-    },
-    {
-      "names": [
         "yoc aura."
       ],
       "parts": [
@@ -103,55 +87,6 @@
         },
         {
           "text": "WIN",
-          "color": "#FFFF00",
-          "sup": true
-        }
-      ]
-    },
-    {
-      "names": [
-        "pinto"
-      ],
-      "parts": [
-        {
-          "text": "pinto",
-          "color": "#D84649"
-        },
-        {
-          "text": "gay",
-          "color": "#FFFF00",
-          "sup": true
-        }
-      ]
-    },
-    {
-      "names": [
-        "sahur"
-      ],
-      "parts": [
-        {
-          "text": "sahur",
-          "color": "#FFD700",
-          "gradientTo": "#FF9900"
-        },
-        {
-          "text": "tung",
-          "color": "#FF0000",
-          "sup": true
-        }
-      ]
-    },
-    {
-      "names": [
-        "larping"
-      ],
-      "parts": [
-        {
-          "text": "larping",
-          "color": "#FF0000"
-        },
-        {
-          "text": "souozfast,ta?",
           "color": "#FFFF00",
           "sup": true
         }
