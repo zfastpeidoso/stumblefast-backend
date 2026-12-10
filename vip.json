@@ -171,6 +171,23 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "sahur"
+      ],
+      "parts": [
+        {
+          "text": "sahur",
+          "color": "#FFD700",
+          "gradientTo": "#FF9900"
+        },
+        {
+          "text": "tung",
+          "color": "#FF0000",
+          "sup": true
+        }
+      ]
     }
   ]
 }
