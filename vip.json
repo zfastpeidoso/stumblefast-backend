@@ -1,0 +1,33 @@
+{
+  "vips": [
+    { "names": ["zfastzkw"], "endWhite": false, "parts": [
+      { "text": "zfastzkw", "color": "#880000", "sup": true, "italic": true } ] },
+    { "names": ["mkzinn"], "endWhite": true, "parts": [
+      { "text": "mkzinn", "color": "#000000", "gradientTo": "#FFFFFF" } ] },
+    { "names": ["vtwisthek1ng"], "endWhite": true, "parts": [
+      { "text": "VtwIsTheK1ng", "color": "#FFA500" },
+      { "text": "[BOSS]", "color": "#FFFF00", "sup": true } ] },
+    { "names": ["kzin"], "endWhite": true, "parts": [
+      { "text": "kzin", "color": "#FFFFFF" },
+      { "text": "[BOSS]", "color": "#000000", "sup": true },
+      { "text": "[CC]", "color": "#FFFF00", "sup": true } ] },
+    { "names": ["dkz"], "endWhite": true, "parts": [
+      { "text": "dkz ", "color": "#8A2BE2" },
+      { "text": "[W]", "color": "#FFFF00" } ] },
+    { "names": ["p-x_kenny"], "endWhite": true, "parts": [
+      { "text": "p-x_kenny", "color": "#FFFFFF" } ] },
+    { "names": ["mts_tsola"], "endWhite": true, "parts": [
+      { "text": "Mts_tsola", "color": "#0000FF" },
+      { "text": "[W]", "color": "#AA00FF" },
+      { "text": "PRO", "color": "#FFFF00", "sup": true } ] },
+    { "names": ["tx 09"], "endWhite": false, "parts": [
+      { "text": "TX 09", "color": "#9900FF" },
+      { "text": "GULOSO", "color": "#FFFF00", "sup": true } ] },
+    { "names": ["yoc aura."], "endWhite": false, "parts": [
+      { "text": "yoc aura.", "color": "#0000FF" },
+      { "text": "PRO", "color": "#FFFF00", "sup": true } ] },
+    { "names": ["smp.honred"], "endWhite": false, "parts": [
+      { "text": "smp.honred", "color": "#FF9900" },
+      { "text": "WIN", "color": "#FFFF00", "sup": true } ] }
+  ]
+}
