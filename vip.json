@@ -2,14 +2,13 @@
   "vips": [
     {
       "names": [
-        "zfastzkw"
+        "zfast"
       ],
       "parts": [
         {
-          "text": "zfastzkw",
-          "color": "#880000",
-          "sup": true,
-          "italic": true
+          "text": "zfast",
+          "color": "#FFFFFF",
+          "gradientTo": "#00FFFB"
         }
       ]
     },
@@ -171,6 +170,18 @@
           "text": "[CC]",
           "color": "#FFFF00",
           "sup": true
+        }
+      ]
+    },
+    {
+      "names": [
+        "welli"
+      ],
+      "parts": [
+        {
+          "text": "Welli",
+          "color": "#707070",
+          "gradientTo": "#FFFFFF"
         }
       ]
     }
