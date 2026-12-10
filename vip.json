@@ -155,6 +155,22 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "pinto"
+      ],
+      "parts": [
+        {
+          "text": "pinto",
+          "color": "#D84649"
+        },
+        {
+          "text": "gay",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
     }
   ]
 }
