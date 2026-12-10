@@ -184,6 +184,22 @@
           "gradientTo": "#FFFFFF"
         }
       ]
+    },
+    {
+      "names": [
+        "abdiel_br"
+      ],
+      "parts": [
+        {
+          "text": "Abdiel_BR",
+          "color": "#0000FF"
+        },
+        {
+          "text": "[CC]",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
     }
   ],
   "banned": []
