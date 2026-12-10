@@ -141,9 +141,23 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "larping"
+      ],
+      "parts": [
+        {
+          "text": "larping",
+          "color": "#FF0000"
+        },
+        {
+          "text": "souozfast,ta?",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
     }
   ],
-  "banned": [
-    "pinto"
-  ]
+  "banned": []
 }
