@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIP Editor • Stumble Fast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0a1f;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--tx:#fff;--mut:#b9afd6;--p:#8a2be2;--o:#ff9f1c;--pk:#ff3d81}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--tx);font:18px/1.3 "Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;letter-spacing:.3px;
+background:radial-gradient(1000px 520px at 8% -10%,#6d28d9aa,transparent),radial-gradient(800px 480px at 100% 0,#ff3d8166,transparent),radial-gradient(700px 500px at 50% 120%,#ff9f1c33,transparent),var(--bg);background-attachment:fixed}
+input,button,textarea{font:inherit;letter-spacing:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:22px 16px 90px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{margin:0;font-size:40px;font-weight:400;background:linear-gradient(90deg,#fff,#c4a5ff 40%,var(--o));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 small{display:block;font-size:15px;color:var(--mut);-webkit-text-fill-color:var(--mut)}
+.pill{padding:6px 14px;border-radius:99px;background:#ffffff14;border:1px solid var(--line);font-size:15px;color:var(--mut)}
+.pill.on{color:#7dffb0;border-color:#7dffb066;background:#7dffb016}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;backdrop-filter:blur(10px);margin-bottom:18px}
+.panel h2{margin:0 0 10px;font-weight:400;font-size:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}h1{font-size:32px}}
+label.f{display:block;color:var(--mut);font-size:14px;margin-bottom:4px}
+input[type=text],input[type=password],input:not([type]){width:100%;padding:11px 14px;border-radius:14px;border:2px solid var(--line);background:#0006;color:#fff;outline:none}
+input:focus{border-color:#c4a5ff}
+.btn{border:0;cursor:pointer;color:#fff;padding:11px 20px;border-radius:16px;background:linear-gradient(180deg,#a855f7,#7c2ae8);box-shadow:0 5px 0 #4c1d95,0 10px 18px #0006;transition:.08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #4c1d95}
+.btn.or{background:linear-gradient(180deg,#ffb23c,#ff8a00);box-shadow:0 5px 0 #b45f00,0 10px 18px #0006}
+.btn.or:active{box-shadow:0 1px 0 #b45f00}
+.btn.gh{background:#ffffff1c;box-shadow:0 5px 0 #0005}
+.btn.rd{background:linear-gradient(180deg,#ff5d7a,#e11d48);box-shadow:0 5px 0 #8f1030}
+.btn.sm{padding:6px 12px;font-size:15px;border-radius:12px;box-shadow:0 3px 0 #0006}
+.btn:disabled{opacity:.45;pointer-events:none}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.bar input:not([type=checkbox]){flex:1;min-width:160px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;margin-right:8px;box-shadow:0 0 10px #fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.pv{border-radius:16px;padding:18px 12px;text-align:center;font-size:32px;min-height:78px;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere;
+text-shadow:0 2px 0 #0008}
+.pv sup{font-size:.5em;vertical-align:top;position:relative;top:-.15em}
+.bg-dark{background:#1b1433}.bg-light{background:#e9e4f7;text-shadow:none}.bg-game{background:linear-gradient(135deg,#3b82f6,#8b5cf6 55%,#ec4899)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:14px;padding:3px 10px;border-radius:99px;background:#ffffff18;color:#d8ccff}
+.acts{display:flex;gap:8px}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+dialog{border:1px solid var(--line);border-radius:26px;background:#150e2b;color:#fff;width:min(760px,96vw);max-height:94vh;padding:20px;overflow:auto}
+dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#ffffff0d;border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:8px}
+.row>input[data-k=text]{flex:1 1 150px;width:auto}
+.cc{display:flex;gap:6px;align-items:center}
+input[type=color]{width:42px;height:42px;padding:0;border:2px solid var(--line);border-radius:12px;background:none;cursor:pointer}
+input.hex{width:96px;padding:9px 8px;text-transform:uppercase}
+.chk{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--mut);cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:#a855f7}
+.mv{display:flex;gap:5px;margin-left:auto}
+.tabs{display:flex;gap:6px;margin:10px 0}
+.tabs button{border:2px solid var(--line);background:none;color:var(--mut);border-radius:12px;padding:4px 12px;cursor:pointer;font-size:14px}
+.tabs button.on{color:#fff;border-color:#c4a5ff}
+code{display:block;background:#0007;border-radius:12px;padding:10px;font:13px/1.4 ui-monospace,monospace;word-break:break-all;color:#9fe8ff;user-select:all}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:#fff;color:#1b1433;padding:12px 22px;border-radius:99px;transition:.3s;z-index:99;max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}#toast.err{background:#ff5d7a;color:#fff}
+.hint{font-size:14px;color:var(--mut);margin-top:10px}
+.step{color:#c4a5ff;font-size:19px;margin:18px 0 6px}
+.pvw{position:sticky;top:0;z-index:3;background:#150e2b;padding:6px 0 8px;margin-top:6px}
+.pvw .tabs{margin:0 0 6px}
+.seg{display:flex;gap:6px;margin:6px 0}
+.seg button{flex:1;border:2px solid var(--line);background:none;color:var(--mut);border-radius:12px;padding:8px;cursor:pointer}
+.seg button.on{color:#fff;border-color:#c4a5ff;background:#ffffff14}
+.sws{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid #ffffff40;cursor:pointer;padding:0}
+.sw.on{border-color:#fff;box-shadow:0 0 0 3px #a855f7}
+.mini .sw{width:24px;height:24px;border-width:2px}
+.grs{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px;margin:8px 0}
+.gr{border:3px solid #ffffff40;border-radius:14px;height:46px;cursor:pointer;color:#fff;font:inherit;font-size:13px;text-shadow:0 1px 2px #000,0 0 3px #000;padding:0}
+.gr.on{border-color:#fff;box-shadow:0 0 0 3px #a855f7}
+details{margin:8px 0}summary{cursor:pointer;color:var(--mut);font-size:15px}
+.chips2{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>VIP Editor<small>nomes coloridos do Stumble Fast</small></h1>
+  <span class="pill" id="st">desconectado</span>
+</header>
+
+<section class="panel" id="conn">
+  <h2>🔗 Conexão com o GitHub</h2>
+  <div class="grid2">
+    <div><label class="f">Token (fine-grained, permissão Contents: read/write)</label><input type="password" id="tk" placeholder="github_pat_..."></div>
+    <div><label class="f">Repositório (dono/nome)</label><input id="rp" placeholder="zfast/meu-backend"></div>
+    <div><label class="f">Branch</label><input id="br" placeholder="main"></div>
+    <div><label class="f">Arquivo da lista</label><input id="pa" placeholder="vip.json"></div>
+  </div>
+  <div class="bar" style="margin:14px 0 0"><button class="btn or" id="go">Conectar e carregar</button><button class="btn gh" id="fwd">Esquecer token</button></div>
+  <div class="hint">O token fica salvo só neste navegador e só é enviado para api.github.com.</div>
+</section>
+
+<section class="panel">
+  <h2>🔨 Banimento</h2>
+  <label class="f" for="bn">Nome do jogador</label>
+  <div class="bar" style="margin:0 0 12px">
+    <input id="bn" placeholder="Ex.: Pedro" autocomplete="off">
+    <button class="btn rd" id="ban">Banir</button>
+    <button class="btn or" id="bsave">Salvar no GitHub</button>
+  </div>
+  <div class="chips" id="bl"></div>
+</section>
+
+<div class="bar">
+  <input id="q" placeholder="🔍 Buscar VIP...">
+  <button class="btn" id="add">+ Novo VIP</button>
+  <button class="btn gh" id="dl">Baixar json</button>
+  <button class="btn or" id="save" disabled>Salvar no GitHub</button>
+</div>
+<div class="cards" id="list"></div>
+</div>
+
+<dialog id="dlg">
+  <h2 style="margin:0 0 4px;font-weight:400;font-size:26px">✨ VIP</h2>
+
+  <div class="step">1 · Insira o nome do jogador</div>
+  <input id="nm" placeholder="Ex.: Pedro" autocomplete="off">
+  <details id="adv"><summary>Nick de login diferente do nome? (avançado)</summary>
+    <label class="f" style="margin-top:8px">Nick(s) que o jogador usa no jogo, separados por vírgula</label>
+    <input id="lg" placeholder="pedro, pedro2" autocomplete="off">
+    <div class="hint">Vazio = usa o nome acima, em minúsculas.</div></details>
+
+  <div class="pvw">
+    <div class="tabs"><span style="color:var(--mut);font-size:14px;align-self:center">Preview — fundo:</span>
+      <button data-bg="bg-dark" class="on">Escuro</button><button data-bg="bg-light">Claro</button><button data-bg="bg-game">Jogo</button></div>
+    <div class="pv bg-dark" id="pv"></div>
+  </div>
+
+  <div class="step">2 · Cor do nome</div>
+  <div class="seg"><button data-mode="c">🎨 Cor</button><button data-mode="g">🌈 Degradê</button></div>
+  <div id="pc">
+    <div class="sws" id="sws"></div>
+    <div class="cc"><input type="color" id="mc"><input class="hex" id="mch" maxlength="7"><span class="hint" style="margin:0">ou escolha qualquer cor</span></div>
+  </div>
+  <div id="pg">
+    <div class="grs" id="grs"></div>
+    <div class="cc" style="flex-wrap:wrap"><span class="hint" style="margin:0">de</span><input type="color" id="ga"><input class="hex" id="gah" maxlength="7">
+      <span class="hint" style="margin:0">para</span><input type="color" id="gb"><input class="hex" id="gbh" maxlength="7"></div>
+  </div>
+  <div class="bar" style="margin:12px 0 0">
+    <label class="chk"><input type="checkbox" id="mit"> Itálico</label>
+    <label class="chk"><input type="checkbox" id="msu"> Pequeno ↑ (o nome todo)</label>
+  </div>
+
+  <div class="step">3 · Adicional (depois do nome)</div>
+  <div class="chips2" id="xch"></div>
+  <div id="xl"></div>
+  <div class="hint">⚠ No jogo, “Pequeno” não fecha: vale dali até o fim do nome. Por isso os adicionais comuns entram antes dos pequenos.</div>
+
+  <label class="f" style="margin-top:14px">Código gerado (o que vai pro jogo)</label>
+  <code id="tg"></code>
+  <div class="bar" style="margin:16px 0 0;justify-content:flex-end">
+    <button class="btn gh" id="cx">Cancelar</button><button class="btn or" id="ok">Aplicar</button>
+  </div>
+</dialog>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const HEX=/^#[0-9a-f]{6}$/i;
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const S={vips:[],banned:[],sha:null,ok:false,dirty:false,edit:null,idx:-1,cfg:JSON.parse(ls.get("vipcfg")||"{}")};
+
+/* ---------- renderização / geração do código (espelha o BackendUtils) ---------- */
+function lerp(a,b,t){const f=parseInt(a.slice(1),16),o=parseInt(b.slice(1),16);const c=s=>Math.round(((f>>s)&255)+(((o>>s)&255)-((f>>s)&255))*t).toString(16).padStart(2,"0");return("#"+c(16)+c(8)+c(0)).toUpperCase()}
+function segs(p){const t=String(p.text||"").replace(/[<>]/g,""),col=HEX.test(p.color)?p.color.toUpperCase():"#FFFFFF";
+  if(HEX.test(p.gradientTo||"")){const a=[...t],l=Math.max(a.length-1,1);return a.map((c,i)=>[c,lerp(col,p.gradientTo,i/l)])}
+  return[[t,col]]}
+const short=c=>{const m=/^#(.)\1(.)\2(.)\3$/.exec(c);return m?"#"+m[1]+m[2]+m[3]:c};
+/* no jogo, <sup> e <i> não são fechados: valem do ponto em que abrem até o fim do nome */
+function html(e){let sup=false,it=false;return e.parts.map(p=>{if(p.sup)sup=true;if(p.italic)it=true;
+  let h=segs(p).map(([t,c])=>`<span style="color:${c}">${esc(t)}</span>`).join("");if(it)h=`<i>${h}</i>`;return sup?`<sup>${h}</sup>`:h}).join("")||"<span style='opacity:.4'>vazio</span>"}
+function tag(e){let o="",sO=false,iO=false;for(const p of e.parts){const t=String(p.text||"").replace(/[<>]/g,"");if(!t)continue;
+  const op=(p.italic&&!iO?"<i>":"")+(p.sup&&!sO?"<sup>":"");if(p.italic)iO=true;if(p.sup)sO=true;
+  if(HEX.test(p.gradientTo||""))o+=op+segs(p).map(([c,k])=>`<${short(k)}>${c}`).join("");
+  else{const col=HEX.test(p.color)?p.color.toUpperCase():"#FFFFFF";o+=`<${short(col)}>`+op+t}}
+  return o}
+
+/* ---------- UI ---------- */
+function toast(m,err){const t=$("#toast");t.textContent=m;t.className="show"+(err?" err":"");clearTimeout(toast.t);toast.t=setTimeout(()=>t.className="",3200)}
+function mark(d){S.dirty=d;$("#save").disabled=!S.ok;$("#save").innerHTML=(d?'<span class="dot"></span>':"")+"Salvar no GitHub"}
+function drawList(){const q=$("#q").value.trim().toLowerCase();
+  const l=S.vips.map((v,i)=>[v,i]).filter(([v])=>!q||v.names.join(" ").includes(q)||v.parts.some(p=>p.text.toLowerCase().includes(q)));
+  $("#list").innerHTML=l.length?l.map(([v,i])=>`<div class="card"><div class="pv bg-dark">${html(v)}</div>
+  <div class="chips">${v.names.map(n=>`<span class="chip">${esc(n)}</span>`).join("")}</div>
+  <div class="acts"><button class="btn sm" data-e="${i}">✏️ Editar</button><button class="btn rd sm" data-d="${i}">🗑 Remover</button></div></div>`).join("")
+  :`<div class="empty" style="grid-column:1/-1">Nenhum VIP${q?" encontrado":" ainda"}. Clique em “+ Novo VIP”.</div>`}
+$("#list").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.e!=null)openEd(+b.dataset.e);
+  if(b.dataset.d!=null){const v=S.vips[+b.dataset.d];if(confirm("Remover "+v.names.join(", ")+"? A cor some da conta no próximo login do jogador.")){S.vips.splice(+b.dataset.d,1);mark(true);drawList()}}};
+$("#q").oninput=drawList;
+
+/* ---------- banimento ---------- */
+const clean=n=>String(n).replace(/<[^>]+>/g,"").replace(/\[[^\]]*\]/g,"").trim().toLowerCase();
+const fileJson=()=>JSON.stringify({vips:S.vips,banned:S.banned},null,2)+"\n";
+function drawBans(){$("#bl").innerHTML=S.banned.length?S.banned.map((n,i)=>`<span class="chip">${esc(n)} <button class="btn gh sm" data-u="${i}">Desbanir</button></span>`).join(""):'<span class="hint" style="margin:0">Ninguém banido.</span>'}
+function ban(){const n=clean($("#bn").value);
+  if(!S.ok)return toast("Conecte ao GitHub primeiro",1);
+  if(!n)return toast("Insira o nome do jogador",1);
+  if(S.banned.includes(n))return toast("Esse jogador já está banido",1);
+  S.banned.push(n);$("#bn").value="";mark(true);drawBans();toast(n+" na lista. Toque em Salvar no GitHub.")}
+$("#ban").onclick=ban;$("#bn").onkeydown=e=>{if(e.key==="Enter")ban()};
+$("#bsave").onclick=()=>S.ok?save():toast("Conecte ao GitHub primeiro",1);
+$("#bl").onclick=e=>{const b=e.target.closest("[data-u]");if(!b)return;S.banned.splice(+b.dataset.u,1);mark(true);drawBans()};
+
+/* ---------- editor ---------- */
+const COLORS=[["Branco","#FFFFFF"],["Preto","#000000"],["Vermelho","#FF0000"],["Vinho","#880000"],["Laranja","#FF9900"],["Amarelo","#FFFF00"],["Dourado","#FFD700"],["Verde","#00FF00"],["Verde escuro","#008800"],["Ciano","#00FFFF"],["Azul","#0000FF"],["Azul escuro","#000088"],["Roxo","#8A2BE2"],["Violeta","#9900FF"],["Magenta","#FF00FF"],["Rosa","#FF3D81"],["Cinza","#888888"],["Marrom","#8B4513"]];
+const GRADS=[["Preto → Branco","#000000","#FFFFFF"],["Roxo → Rosa","#8A2BE2","#FF3D81"],["Azul → Ciano","#0000FF","#00FFFF"],["Fogo","#FF0000","#FFFF00"],["Verde → Amarelo","#00FF00","#FFFF00"],["Pôr do sol","#FF9900","#FF3D81"],["Roxo → Azul","#9900FF","#0000FF"],["Ciano → Rosa","#00FFFF","#FF00FF"],["Ouro","#FFD700","#FF9900"],["Gelo","#FFFFFF","#00BFFF"],["Vermelho → Preto","#FF0000","#000000"],["Menta","#00FF99","#0066FF"]];
+const EXTRAS=[["[W]","#FFFF00",0],["[BOSS]","#FFFF00",1],["[CC]","#FFFF00",1],["DEV","#8A2BE2",1],["PRO","#FFFF00",1],["VIP","#FF9900",1]];
+const M=()=>S.edit.parts[0];
+const dots=()=>COLORS.map(([n,c])=>`<button class="sw" data-col="${c}" title="${n}" style="background:${c}"></button>`).join("");
+function parseHex(v){v=v.trim();if(v[0]!=="#")v="#"+v;if(/^#[0-9a-f]{3}$/i.test(v))v="#"+[...v.slice(1)].map(c=>c+c).join("");return HEX.test(v)?v.toUpperCase():null}
+$("#sws").innerHTML=dots();
+$("#grs").innerHTML=GRADS.map(([n,a,b])=>`<button class="gr" data-ga="${a}" data-gb="${b}" style="background:linear-gradient(90deg,${a},${b})">${n}</button>`).join("");
+$("#xch").innerHTML=EXTRAS.map(([t],i)=>`<button class="btn gh sm" data-x="${i}">${esc(t)}</button>`).join("")+'<button class="btn gh sm" data-x="o">+ Outro</button>';
+
+function openEd(i){S.idx=i;S.edit=i<0?{names:[],parts:[{text:"",color:"#FFFFFF"}]}:JSON.parse(JSON.stringify(S.vips[i]));
+  if(!S.edit.parts.length)S.edit.parts.push({text:"",color:"#FFFFFF"});
+  const t=M().text||"";$("#nm").value=t;
+  const auto=!S.edit.names.length||(S.edit.names.length===1&&S.edit.names[0]===t.toLowerCase());
+  $("#lg").value=auto?"":S.edit.names.join(", ");$("#adv").open=!auto;
+  draw();$("#dlg").showModal()}
+function draw(){drawMain();drawExtras();drawPrev()}
+function drawPrev(){$("#pv").innerHTML=html(S.edit);$("#tg").textContent=tag(S.edit)||"(vazio)"}
+function markSel(){const m=M(),g=HEX.test(m.gradientTo||""),c=HEX.test(m.color)?m.color.toUpperCase():"#FFFFFF";
+  document.querySelectorAll("#sws .sw").forEach(b=>b.classList.toggle("on",!g&&b.dataset.col===c));
+  document.querySelectorAll("#grs .gr").forEach(b=>b.classList.toggle("on",g&&b.dataset.ga===c&&b.dataset.gb===m.gradientTo.toUpperCase()))}
+function drawMain(){const m=M(),g=HEX.test(m.gradientTo||""),c=HEX.test(m.color)?m.color.toUpperCase():"#FFFFFF";
+  document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("on",(b.dataset.mode==="g")===g));
+  $("#pc").style.display=g?"none":"block";$("#pg").style.display=g?"block":"none";
+  $("#mc").value=c.toLowerCase();$("#mch").value=c;$("#ga").value=c.toLowerCase();$("#gah").value=c;
+  if(g){$("#gb").value=m.gradientTo.toLowerCase();$("#gbh").value=m.gradientTo.toUpperCase()}
+  $("#mit").checked=!!m.italic;$("#msu").checked=!!m.sup;markSel()}
+function drawExtras(){const ex=S.edit.parts.map((p,i)=>[p,i]).filter(([p,i])=>i>0);
+  $("#xl").innerHTML=ex.length?ex.map(([p,i])=>{const c=HEX.test(p.color)?p.color.toUpperCase():"#FFFFFF";
+  return`<div class="row" data-i="${i}"><input data-k="text" value="${esc(p.text)}" placeholder="Texto do adicional">
+  <div class="cc"><input type="color" data-k="color" value="${c.toLowerCase()}"><input class="hex" data-k="colorhex" value="${c}" maxlength="7"></div>
+  <label class="chk"><input type="checkbox" data-k="sup" ${p.sup?"checked":""}>Pequeno ↑</label>
+  <button class="btn rd sm" data-a="rm">✕</button><div class="sws mini" style="width:100%;margin:4px 0 0">${dots()}</div></div>`}).join(""):'<div class="hint" style="margin:0 0 6px">Nenhum adicional. Toque num botão acima pra adicionar.</div>'}
+
+$("#nm").oninput=e=>{M().text=e.target.value;drawPrev()};
+function hexPair(nat,hx,key){
+  $(nat).oninput=e=>{M()[key]=e.target.value.toUpperCase();$(hx).value=M()[key];markSel();drawPrev()};
+  $(hx).oninput=e=>{const v=parseHex(e.target.value);if(!v)return;M()[key]=v;$(nat).value=v.toLowerCase();markSel();drawPrev()}}
+hexPair("#mc","#mch","color");hexPair("#ga","#gah","color");hexPair("#gb","#gbh","gradientTo");
+$("#sws").onclick=e=>{const b=e.target.closest(".sw");if(!b)return;M().color=b.dataset.col;drawMain();drawPrev()};
+$("#grs").onclick=e=>{const b=e.target.closest(".gr");if(!b)return;M().color=b.dataset.ga;M().gradientTo=b.dataset.gb;drawMain();drawPrev()};
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{const m=M();
+  if(b.dataset.mode==="g"){if(!HEX.test(m.gradientTo||""))m.gradientTo=(m.color||"").toUpperCase()==="#FFFFFF"?"#000000":"#FFFFFF"}else delete m.gradientTo;
+  drawMain();drawPrev()});
+$("#mit").onchange=e=>{if(e.target.checked)M().italic=true;else delete M().italic;drawPrev()};
+$("#msu").onchange=e=>{if(e.target.checked)M().sup=true;else delete M().sup;drawPrev()};
+
+$("#xch").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  const [t,c,s]=b.dataset.x==="o"?["","#FFFFFF",0]:EXTRAS[+b.dataset.x],P=S.edit.parts,p={text:t,color:c};if(s)p.sup=true;
+  let at=P.length;if(!s){const k=P.findIndex((q,i)=>i>0&&q.sup);if(k>0)at=k}
+  P.splice(at,0,p);drawExtras();drawPrev()};
+$("#xl").oninput=e=>{const t=e.target,k=t.dataset.k;if(!k)return;const p=S.edit.parts[+t.closest(".row").dataset.i];
+  if(k==="text")p.text=t.value;
+  else if(k==="color"){p.color=t.value.toUpperCase();t.nextElementSibling.value=p.color}
+  else if(k==="colorhex"){const v=parseHex(t.value);if(!v)return;p.color=v;t.previousElementSibling.value=v.toLowerCase()}
+  else if(k==="sup"){if(t.checked)p.sup=true;else delete p.sup}
+  drawPrev()};
+$("#xl").onclick=e=>{const r=e.target.closest(".row");if(!r)return;const i=+r.dataset.i;
+  const sw=e.target.closest(".sw");if(sw){S.edit.parts[i].color=sw.dataset.col;drawExtras();drawPrev();return}
+  if(e.target.closest("[data-a=rm]")){S.edit.parts.splice(i,1);drawExtras();drawPrev()}};
+document.querySelectorAll("[data-bg]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-bg]").forEach(x=>x.classList.toggle("on",x===b));$("#pv").className="pv "+b.dataset.bg});
+$("#cx").onclick=()=>$("#dlg").close();
+$("#ok").onclick=()=>{const m=M();m.text=$("#nm").value;
+  if(!m.text.trim())return toast("Insira o nome do jogador",1);
+  const src=$("#lg").value.trim()?$("#lg").value.split(","):[m.text];
+  const names=[...new Set(src.map(s=>s.replace(/<[^>]+>/g,"").trim().toLowerCase()).filter(Boolean))];
+  if(!names.length)return toast("Insira o nome do jogador",1);
+  const dup=S.vips.findIndex((v,i)=>i!==S.idx&&v.names.some(n=>names.includes(n)));
+  if(dup>=0)return toast("Esse nome já está em outro VIP",1);
+  S.edit.names=names;delete S.edit.endWhite;S.edit.parts=S.edit.parts.filter((p,i)=>i===0||p.text);
+  if(S.idx<0)S.vips.push(S.edit);else S.vips[S.idx]=S.edit;
+  $("#dlg").close();mark(true);drawList()};
+$("#add").onclick=()=>openEd(-1);
+
+/* ---------- GitHub ---------- */
+const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+function cfg(){return{tk:$("#tk").value.trim(),rp:$("#rp").value.trim(),br:$("#br").value.trim()||"main",pa:$("#pa").value.trim()||"vip.json"}}
+const api=c=>`https://api.github.com/repos/${c.rp}/contents/${c.pa.split("/").map(encodeURIComponent).join("/")}`;
+const hd=c=>({Authorization:"Bearer "+c.tk,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"});
+function setSt(on){S.ok=on;$("#st").textContent=on?"conectado • "+S.cfg.rp:"desconectado";$("#st").className="pill"+(on?" on":"");mark(S.dirty)}
+async function load(){const c=cfg();if(!c.tk||!/^[^/]+\/[^/]+$/.test(c.rp))return toast("Preencha o token e o repositório (dono/nome)",1);
+  $("#go").disabled=true;
+  try{const r=await fetch(api(c)+"?ref="+encodeURIComponent(c.br)+"&t="+Date.now(),{headers:hd(c),cache:"no-store"});
+    if(r.status===404){S.vips=[];S.banned=[];S.sha=null;toast("Arquivo ainda não existe — será criado ao salvar")}
+    else if(!r.ok)throw new Error(r.status===401?"Token inválido":r.status===403?"Token sem permissão":"Erro "+r.status);
+    else{const j=await r.json();S.sha=j.sha;const d=JSON.parse(unb64(j.content));S.banned=d.banned||[];S.vips=(d.vips||[]).map(v=>{const{endWhite,...r}=v;return{...r,parts:v.parts||[],names:v.names||[]}});toast("Lista carregada ✔ ("+S.vips.length+" VIPs)")}
+    S.cfg=c;ls.set("vipcfg",JSON.stringify(c));setSt(true);mark(false);drawList();drawBans();$("#conn").style.display="none"
+  }catch(e){toast(e.message,1)}$("#go").disabled=false}
+async function save(){const c=S.cfg;$("#save").disabled=true;
+  const body={message:"VIP Editor: "+S.vips.length+" VIPs, "+S.banned.length+" banidos",content:b64(fileJson()),branch:c.br};if(S.sha)body.sha=S.sha;
+  try{const r=await fetch(api(c),{method:"PUT",headers:{...hd(c),"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(r.status===409||r.status===422)throw new Error("O arquivo mudou no GitHub. Reconecte pra recarregar.");
+    if(!r.ok)throw new Error("Erro ao salvar ("+r.status+")");
+    S.sha=(await r.json()).content.sha;mark(false);toast("Salvo no GitHub ✔")
+  }catch(e){toast(e.message,1);mark(true)}}
+$("#go").onclick=load;$("#save").onclick=save;
+$("#fwd").onclick=()=>{ls.del("vipcfg");$("#tk").value="";toast("Token apagado deste navegador")};
+$("#dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([fileJson()],{type:"application/json"}));a.download="vip.json";a.click()};
+$("#st").onclick=()=>{$("#conn").style.display="block"};
+addEventListener("beforeunload",e=>{if(S.dirty){e.preventDefault();e.returnValue=""}});
+
+/* ---------- início ---------- */
+$("#tk").value=S.cfg.tk||"";$("#rp").value=S.cfg.rp||"";$("#br").value=S.cfg.br||"main";$("#pa").value=S.cfg.pa||"vip.json";
+drawList();drawBans();if(S.cfg.tk&&S.cfg.rp)load();
+</script>
+</body>
+</html>
