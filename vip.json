@@ -155,22 +155,6 @@
     },
     {
       "names": [
-        "sampaioelite"
-      ],
-      "parts": [
-        {
-          "text": "SampaioElite",
-          "color": "#0000FF"
-        },
-        {
-          "text": "PRO",
-          "color": "#FFFF00",
-          "sup": true
-        }
-      ]
-    },
-    {
-      "names": [
         "macaco"
       ],
       "parts": [
@@ -226,6 +210,23 @@
           "text": "macaco5",
           "color": "#8B4513",
           "italic": true
+        }
+      ]
+    },
+    {
+      "names": [
+        "sampaio s2"
+      ],
+      "parts": [
+        {
+          "text": "sampaio s2",
+          "color": "#0000FF",
+          "italic": true
+        },
+        {
+          "text": "PRO",
+          "color": "#FFFF00",
+          "sup": true
         }
       ]
     }
