@@ -168,6 +168,19 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "pinto"
+      ],
+      "parts": [
+        {
+          "text": "pinto",
+          "color": "#FFBE9E",
+          "italic": true,
+          "gradientTo": "#FF3D81"
+        }
+      ]
     }
   ],
   "banned": []
