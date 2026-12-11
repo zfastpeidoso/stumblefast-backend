@@ -47,7 +47,7 @@
       "parts": [
         {
           "text": "Mts_tsola",
-          "color": "#0000FF"
+          "color": "#FF99CC"
         },
         {
           "text": "[W]",
@@ -227,6 +227,22 @@
           "text": "PRO",
           "color": "#FFFF00",
           "sup": true
+        }
+      ]
+    },
+    {
+      "names": [
+        "kauazinho"
+      ],
+      "parts": [
+        {
+          "text": "Kauazinho",
+          "color": "#FFFFFF",
+          "italic": true
+        },
+        {
+          "text": "[W]",
+          "color": "#FFADF5"
         }
       ]
     }
