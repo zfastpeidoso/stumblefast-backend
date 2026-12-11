@@ -171,14 +171,13 @@
     },
     {
       "names": [
-        "pinto"
+        "macaco"
       ],
       "parts": [
         {
-          "text": "pinto",
-          "color": "#FFBE9E",
-          "italic": true,
-          "gradientTo": "#FF3D81"
+          "text": "macaco ",
+          "color": "#8B4513",
+          "italic": true
         }
       ]
     }
