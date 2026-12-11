@@ -216,6 +216,18 @@
           "italic": true
         }
       ]
+    },
+    {
+      "names": [
+        "macaco5"
+      ],
+      "parts": [
+        {
+          "text": "macaco5",
+          "color": "#8B4513",
+          "italic": true
+        }
+      ]
     }
   ],
   "banned": []
