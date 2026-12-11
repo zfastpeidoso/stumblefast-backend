@@ -245,6 +245,22 @@
           "color": "#FFADF5"
         }
       ]
+    },
+    {
+      "names": [
+        "sharkk win"
+      ],
+      "parts": [
+        {
+          "text": "Sharkk win",
+          "color": "#008EED"
+        },
+        {
+          "text": "ADM",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
     }
   ],
   "banned": []
