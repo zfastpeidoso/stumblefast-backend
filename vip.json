@@ -204,6 +204,21 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "roadtglory."
+      ],
+      "parts": [
+        {
+          "text": "roadtglory.",
+          "color": "#FFFFFF"
+        },
+        {
+          "text": "[SF]",
+          "color": "#FF009D"
+        }
+      ]
     }
   ],
   "banned": []
