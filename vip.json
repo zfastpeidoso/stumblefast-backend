@@ -236,6 +236,11 @@
         {
           "text": "[SF]",
           "color": "#FF3D81"
+        },
+        {
+          "text": "Malandro",
+          "color": "#FFFF00",
+          "sup": true
         }
       ]
     },
