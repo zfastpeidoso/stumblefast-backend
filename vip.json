@@ -275,6 +275,23 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "_lczinqz7"
+      ],
+      "parts": [
+        {
+          "text": "_lczinqz7",
+          "color": "#A1CAFF",
+          "italic": true
+        },
+        {
+          "text": "[CC]",
+          "color": "#FFFCA1",
+          "sup": true
+        }
+      ]
     }
   ],
   "banned": []
