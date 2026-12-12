@@ -254,8 +254,8 @@
           "color": "#FFFFFF"
         },
         {
-          "text": "[SOU MACACO]",
-          "color": "#8B4513"
+          "text": "[W]",
+          "color": "#C4FF00"
         }
       ]
     },
@@ -268,6 +268,10 @@
           "text": "Drzz7",
           "color": "#A8D7FF",
           "italic": true
+        },
+        {
+          "text": "[W]",
+          "color": "#00FF00"
         },
         {
           "text": "[CC]",
