@@ -207,31 +207,31 @@
     },
     {
       "names": [
-        "road."
-      ],
-      "parts": [
-        {
-          "text": "road.",
-          "color": "#FFFFFF"
-        },
-        {
-          "text": "[SF]",
-          "color": "#FF009D"
-        },
-        {
-          "text": "[W][W][W][W][W]",
-          "color": "#CC8F00"
-        }
-      ]
-    },
-    {
-      "names": [
         "lczin"
       ],
       "parts": [
         {
           "text": "Lczin",
           "color": "#9900FF"
+        },
+        {
+          "text": "[SF]",
+          "color": "#FF3D81"
+        }
+      ]
+    },
+    {
+      "names": [
+        "road"
+      ],
+      "parts": [
+        {
+          "text": "road",
+          "color": "#FFFFFF"
+        },
+        {
+          "text": "[W][W][W][W][W]",
+          "color": "#FFD700"
         },
         {
           "text": "[SF]",
