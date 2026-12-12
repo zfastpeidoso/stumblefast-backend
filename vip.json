@@ -238,6 +238,21 @@
           "color": "#FF3D81"
         }
       ]
+    },
+    {
+      "names": [
+        "zzbn7"
+      ],
+      "parts": [
+        {
+          "text": "zzbn7",
+          "color": "#FFFFFF"
+        },
+        {
+          "text": "[Sou Macaco]",
+          "color": "#8B4513"
+        }
+      ]
     }
   ],
   "banned": []
