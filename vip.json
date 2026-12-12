@@ -177,15 +177,15 @@
       "parts": [
         {
           "text": "Kauazinho",
-          "color": "#FFFFFF"
-        },
-        {
-          "text": "[W]",
-          "color": "#FFADF5"
+          "color": "#0000FF"
         },
         {
           "text": "[W]",
           "color": "#000000"
+        },
+        {
+          "text": "[SF]",
+          "color": "#FF3D81"
         }
       ]
     },
