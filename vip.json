@@ -219,6 +219,21 @@
           "color": "#FF009D"
         }
       ]
+    },
+    {
+      "names": [
+        "lczin"
+      ],
+      "parts": [
+        {
+          "text": "Lczin",
+          "color": "#9900FF"
+        },
+        {
+          "text": "[SF]",
+          "color": "#FF3D81"
+        }
+      ]
     }
   ],
   "banned": []
