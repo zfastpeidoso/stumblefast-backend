@@ -258,6 +258,23 @@
           "color": "#8B4513"
         }
       ]
+    },
+    {
+      "names": [
+        "drzz7"
+      ],
+      "parts": [
+        {
+          "text": "Drzz7",
+          "color": "#A8D7FF",
+          "italic": true
+        },
+        {
+          "text": "[CC]",
+          "color": "#FFF780",
+          "sup": true
+        }
+      ]
     }
   ],
   "banned": []
