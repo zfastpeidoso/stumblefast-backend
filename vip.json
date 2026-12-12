@@ -207,16 +207,20 @@
     },
     {
       "names": [
-        "roadtglory."
+        "road."
       ],
       "parts": [
         {
-          "text": "roadtglory.",
+          "text": "road.",
           "color": "#FFFFFF"
         },
         {
           "text": "[SF]",
           "color": "#FF009D"
+        },
+        {
+          "text": "[W][W][W][W][W]",
+          "color": "#CC8F00"
         }
       ]
     },
