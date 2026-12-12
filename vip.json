@@ -78,16 +78,17 @@
     },
     {
       "names": [
-        "smp."
+        "smp.honred"
       ],
       "parts": [
         {
-          "text": "smp.",
-          "color": "#0000FF"
+          "text": "smp.honred",
+          "color": "#FF0000"
         },
         {
-          "text": "honred",
-          "color": "#FF8800"
+          "text": "[CC]",
+          "color": "#FFFF00",
+          "sup": true
         }
       ]
     },
