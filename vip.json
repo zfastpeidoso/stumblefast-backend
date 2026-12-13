@@ -2,19 +2,6 @@
   "vips": [
     {
       "names": [
-        "zfastzkw"
-      ],
-      "parts": [
-        {
-          "text": "zfastzkw",
-          "color": "#880000",
-          "sup": true,
-          "italic": true
-        }
-      ]
-    },
-    {
-      "names": [
         "mkzinn"
       ],
       "parts": [
@@ -27,11 +14,11 @@
     },
     {
       "names": [
-        "vtwisthek1ng"
+        "vtw."
       ],
       "parts": [
         {
-          "text": "VtwIsTheK1ng",
+          "text": "Vtw.",
           "color": "#FFA500"
         },
         {
@@ -48,30 +35,14 @@
       "parts": [
         {
           "text": "Mts_tsola",
-          "color": "#0000FF"
+          "color": "#FF00FF"
         },
         {
           "text": "[W]",
           "color": "#AA00FF"
         },
         {
-          "text": "PRO",
-          "color": "#FFFF00",
-          "sup": true
-        }
-      ]
-    },
-    {
-      "names": [
-        "tx 09"
-      ],
-      "parts": [
-        {
-          "text": "TX 09",
-          "color": "#9900FF"
-        },
-        {
-          "text": "GULOSO",
+          "text": "[BOSS]",
           "color": "#FFFF00",
           "sup": true
         }
@@ -100,10 +71,10 @@
       "parts": [
         {
           "text": "smp.honred",
-          "color": "#FF9900"
+          "color": "#FF0000"
         },
         {
-          "text": "WIN",
+          "text": "[CC]",
           "color": "#FFFF00",
           "sup": true
         }
@@ -144,6 +115,161 @@
           "text": "dvzk7",
           "color": "#0000FF",
           "gradientTo": "#00FFFF"
+        }
+      ]
+    },
+    {
+      "names": [
+        "zzbn7"
+      ],
+      "parts": [
+        {
+          "text": "zzbn7",
+          "color": "#FFFFFF"
+        },
+        {
+          "text": "[W]",
+          "color": "#C8FF00"
+        }
+      ]
+    },
+    {
+      "names": [
+        "drzz7"
+      ],
+      "parts": [
+        {
+          "text": "Drzz7",
+          "color": "#0000FF",
+          "italic": true
+        },
+        {
+          "text": "[W]",
+          "color": "#00FF00"
+        },
+        {
+          "text": "[CC]",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
+    },
+    {
+      "names": [
+        "road."
+      ],
+      "parts": [
+        {
+          "text": "road.",
+          "color": "#FFFFFF"
+        },
+        {
+          "text": "[W][W][W][W][W]",
+          "color": "#FFD700"
+        },
+        {
+          "text": "[SF]",
+          "color": "#FF3D81"
+        },
+        {
+          "text": "Malandro",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
+    },
+    {
+      "names": [
+        "limaxp7"
+      ],
+      "parts": [
+        {
+          "text": "Limaxp7",
+          "color": "#FF0000"
+        },
+        {
+          "text": "[CC]",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
+    },
+    {
+      "names": [
+        "kauazinho"
+      ],
+      "parts": [
+        {
+          "text": "Kauazinho",
+          "color": "#0000FF"
+        },
+        {
+          "text": "[W]",
+          "color": "#000000"
+        },
+        {
+          "text": "[SF]",
+          "color": "#FF3D81"
+        }
+      ]
+    },
+    {
+      "names": [
+        "zguixz."
+      ],
+      "parts": [
+        {
+          "text": "zguixz.",
+          "color": "#0000FF",
+          "italic": true
+        },
+        {
+          "text": "[CC]",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
+    },
+    {
+      "names": [
+        "lczin"
+      ],
+      "parts": [
+        {
+          "text": "Lczin",
+          "color": "#8A2BE2"
+        },
+        {
+          "text": "[SF]",
+          "color": "#FF3D81"
+        }
+      ]
+    },
+    {
+      "names": [
+        "zfast"
+      ],
+      "parts": [
+        {
+          "text": "zfast",
+          "color": "#9900FF",
+          "gradientTo": "#0000FF"
+        }
+      ]
+    },
+    {
+      "names": [
+        "xgarcia"
+      ],
+      "parts": [
+        {
+          "text": "xgarcia",
+          "color": "#FF9900"
+        },
+        {
+          "text": "[BOSS]",
+          "color": "#FFFF00",
+          "sup": true
         }
       ]
     }
