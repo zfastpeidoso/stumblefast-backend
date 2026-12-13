@@ -296,6 +296,23 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "yordsp"
+      ],
+      "parts": [
+        {
+          "text": "yordsp",
+          "color": "#A3B6FF",
+          "italic": true
+        },
+        {
+          "text": "[SP]",
+          "color": "#FFFD9C",
+          "sup": true
+        }
+      ]
     }
   ],
   "banned": []
