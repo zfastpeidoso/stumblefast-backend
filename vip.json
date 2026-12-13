@@ -120,8 +120,18 @@
           "gradientTo": "#C800FF"
         },
         {
-          "text": "MOD",
-          "color": "#FFFF00",
+          "text": "EG",
+          "color": "#FF0000",
+          "sup": true
+        },
+        {
+          "text": "Y",
+          "color": "#FFFFFF",
+          "sup": true
+        },
+        {
+          "text": "PT",
+          "color": "#000000",
           "sup": true
         }
       ]
