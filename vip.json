@@ -293,6 +293,37 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "zaura"
+      ],
+      "parts": [
+        {
+          "text": "zAura",
+          "color": "#FFFFFF"
+        },
+        {
+          "text": "T",
+          "color": "#FFFF00",
+          "sup": true
+        },
+        {
+          "text": "e",
+          "color": "#FFD700",
+          "sup": true
+        },
+        {
+          "text": "s",
+          "color": "#FF9900",
+          "sup": true
+        },
+        {
+          "text": "t\n",
+          "color": "#FF8400",
+          "sup": true
+        }
+      ]
     }
   ],
   "banned": []
