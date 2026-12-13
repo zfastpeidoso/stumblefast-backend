@@ -336,12 +336,12 @@
       "parts": [
         {
           "text": "yordsp",
-          "color": "#0000FF",
+          "color": "#00FF00",
           "italic": true
         },
         {
-          "text": "[CC]",
-          "color": "#FFFF00",
+          "text": "Admin",
+          "color": "#507D27",
           "sup": true
         }
       ]
