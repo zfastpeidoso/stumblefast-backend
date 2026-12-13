@@ -134,6 +134,18 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "dvzk7"
+      ],
+      "parts": [
+        {
+          "text": "dvzk7",
+          "color": "#0000FF",
+          "gradientTo": "#00FFFF"
+        }
+      ]
     }
   ],
   "banned": []
