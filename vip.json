@@ -266,7 +266,7 @@
       "parts": [
         {
           "text": "Drzz7",
-          "color": "#A8D7FF",
+          "color": "#000088",
           "italic": true
         },
         {
@@ -306,6 +306,10 @@
           "text": "yordsp",
           "color": "#A3B6FF",
           "italic": true
+        },
+        {
+          "text": "[W]",
+          "color": "#B89B0F"
         },
         {
           "text": "[SP]",
