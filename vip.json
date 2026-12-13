@@ -1,0 +1,160 @@
+{
+  "vips": [
+    {
+      "names": [
+        "zfastzkw"
+      ],
+      "parts": [
+        {
+          "text": "zfastzkw",
+          "color": "#880000",
+          "sup": true,
+          "italic": true
+        }
+      ]
+    },
+    {
+      "names": [
+        "mkzinn"
+      ],
+      "parts": [
+        {
+          "text": "mkzinn",
+          "color": "#000000",
+          "gradientTo": "#FFFFFF"
+        }
+      ]
+    },
+    {
+      "names": [
+        "vtwisthek1ng"
+      ],
+      "parts": [
+        {
+          "text": "VtwIsTheK1ng",
+          "color": "#FFA500"
+        },
+        {
+          "text": "[BOSS]",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
+    },
+    {
+      "names": [
+        "kzin"
+      ],
+      "parts": [
+        {
+          "text": "kzin",
+          "color": "#FFFFFF"
+        },
+        {
+          "text": "[BOSS]",
+          "color": "#000000",
+          "sup": true
+        },
+        {
+          "text": "[CC]",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
+    },
+    {
+      "names": [
+        "dkz"
+      ],
+      "parts": [
+        {
+          "text": "dkz ",
+          "color": "#8A2BE2"
+        },
+        {
+          "text": "[W]",
+          "color": "#FFFF00"
+        }
+      ]
+    },
+    {
+      "names": [
+        "p-x_kenny"
+      ],
+      "parts": [
+        {
+          "text": "p-x_kenny",
+          "color": "#FFFFFF"
+        }
+      ]
+    },
+    {
+      "names": [
+        "mts_tsola"
+      ],
+      "parts": [
+        {
+          "text": "Mts_tsola",
+          "color": "#0000FF"
+        },
+        {
+          "text": "[W]",
+          "color": "#AA00FF"
+        },
+        {
+          "text": "PRO",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
+    },
+    {
+      "names": [
+        "tx 09"
+      ],
+      "parts": [
+        {
+          "text": "TX 09",
+          "color": "#9900FF"
+        },
+        {
+          "text": "GULOSO",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
+    },
+    {
+      "names": [
+        "yoc aura."
+      ],
+      "parts": [
+        {
+          "text": "yoc aura.",
+          "color": "#0000FF"
+        },
+        {
+          "text": "PRO",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
+    },
+    {
+      "names": [
+        "smp.honred"
+      ],
+      "parts": [
+        {
+          "text": "smp.honred",
+          "color": "#FF9900"
+        },
+        {
+          "text": "WIN",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
+    }
+  ]
+}
