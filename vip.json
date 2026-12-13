@@ -111,13 +111,18 @@
     },
     {
       "names": [
-        "pinto"
+        "aria"
       ],
       "parts": [
         {
-          "text": "pinto",
-          "color": "#00FF99",
-          "gradientTo": "#0066FF"
+          "text": "aria",
+          "color": "#FF00FF",
+          "gradientTo": "#C800FF"
+        },
+        {
+          "text": "MOD",
+          "color": "#FFFF00",
+          "sup": true
         }
       ]
     }
