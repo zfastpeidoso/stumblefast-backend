@@ -267,19 +267,15 @@
     },
     {
       "names": [
-        "zfast"
+        "zfastxzk"
       ],
       "parts": [
         {
-          "text": "zfast",
-          "color": "#FFD700",
-          "gradientTo": "#FF0000",
-          "animated": true
-        },
-        {
-          "text": "[CC]",
-          "color": "#FFFF00",
-          "sup": true
+          "text": "zfastxzk",
+          "color": "#FF0000",
+          "gradientTo": "#000000",
+          "animated": true,
+          "italic": true
         }
       ]
     },
