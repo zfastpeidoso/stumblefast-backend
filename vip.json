@@ -272,8 +272,14 @@
       "parts": [
         {
           "text": "zfast",
-          "color": "#9900FF",
-          "gradientTo": "#0000FF"
+          "color": "#FFD700",
+          "gradientTo": "#FF0000",
+          "animated": true
+        },
+        {
+          "text": "[CC]",
+          "color": "#FFFF00",
+          "sup": true
         }
       ]
     },
