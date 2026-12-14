@@ -360,7 +360,11 @@ function vipBuildName(entry) {
     const open = (p.italic && !itOn ? "<i>" : "") + (p.sup && !supOn ? "<sup>" : "");
     if (p.italic) itOn = true;
     if (p.sup) supOn = true;
-    if (VIP_HEX.test(p.gradientTo || "")) {
+    if (p.animated && process.env.VIP_ANIMATED !== "0" && VIP_HEX.test(p.gradientTo || "")) {
+      // gradiente animado: <fast:RGB,RGB>texto (anima só em quem tem o APK com libfastgrad.so).
+      // Para voltar ao degradê parado sem mexer no vip.json: VIP_ANIMATED=0 no .env
+      out += `<fast:${vipShortHex(color).slice(1)},${vipShortHex(p.gradientTo.toUpperCase()).slice(1)}>` + open + text;
+    } else if (VIP_HEX.test(p.gradientTo || "")) {
       const chars = Array.from(text);
       const last = Math.max(chars.length - 1, 1);
       let seg = "";
@@ -446,7 +450,7 @@ function applyVipStyleLogin(name) {
 function vipPlainNameIfStale(username) {
   if (process.env.VIP_CLEAN_REMOVED === "0") return null;
   const s = String(username || "");
-  const colored = /<#(?!f{3}>|f{6}>)[0-9a-f]{3,8}>|<color=#(?!f{3}>|f{6}>)[0-9a-f]{3,8}>|<i>/i.test(s);
+  const colored = /<#(?!f{3}>|f{6}>)[0-9a-f]{3,8}>|<color=#(?!f{3}>|f{6}>)[0-9a-f]{3,8}>|<i>|<fast:/i.test(s);
   if (!colored) return null;
   const clean = (t) => t.replace(/<[^>]+>/g, "").replace(/\[[^\]]*\]/g, "").trim();
   let base = clean(s.split(/<sup>/i)[0]);
