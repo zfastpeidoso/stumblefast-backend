@@ -8,7 +8,8 @@
         {
           "text": "mkzinn",
           "color": "#000000",
-          "gradientTo": "#FFFFFF"
+          "gradientTo": "#FFFFFF",
+          "animated": true
         }
       ]
     },
