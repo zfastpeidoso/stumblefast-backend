@@ -262,6 +262,10 @@
           "text": "zfast",
           "color": "#9900FF",
           "gradientTo": "#0000FF"
+        },
+        {
+          "text": "[67]",
+          "color": "#00FFFF"
         }
       ]
     },
