@@ -445,19 +445,19 @@
     },
     {
       "names": [
-        "ricardoooooo"
+        "junior_"
       ],
       "parts": [
         {
-          "text": "ricardoooooo",
-          "color": "#FFFFFF",
-          "gradientTo": "#0000FF",
+          "text": "junior_",
+          "color": "#0000FF",
+          "gradientTo": "#00FFFF",
           "animated": true
         },
         {
-          "text": "Ricardo",
-          "color": "#FFFFFF",
-          "gradientTo": "#0000FF",
+          "text": "o cachorro",
+          "color": "#0000FF",
+          "gradientTo": "#00FFFF",
           "animated": true,
           "sup": true
         }
