@@ -460,6 +460,19 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "stumblefast"
+      ],
+      "parts": [
+        {
+          "text": "stumblefast",
+          "color": "#FF0000",
+          "gradientTo": "#FFFF00",
+          "animated": true
+        }
+      ]
     }
   ],
   "banned": []
