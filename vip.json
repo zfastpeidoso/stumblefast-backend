@@ -401,6 +401,22 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "abdiel_br"
+      ],
+      "parts": [
+        {
+          "text": "Abdiel_BR",
+          "color": "#FF9900"
+        },
+        {
+          "text": "[BOSS]",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
     }
   ],
   "banned": []
