@@ -412,6 +412,22 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "zguixz.king"
+      ],
+      "parts": [
+        {
+          "text": "zguixz.KING",
+          "color": "#FFFFFF"
+        },
+        {
+          "text": "[Fast]",
+          "color": "#FF0000",
+          "sup": true
+        }
+      ]
     }
   ],
   "banned": []
