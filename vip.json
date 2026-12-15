@@ -276,15 +276,20 @@
     },
     {
       "names": [
-        "zfastxzk"
+        "zfastzk xmas"
       ],
       "parts": [
         {
-          "text": "zfastxzk",
-          "color": "#0000FF",
-          "gradientTo": "#00FFFF",
+          "text": "zfastzk xmas",
+          "color": "#FF7070",
+          "gradientTo": "#C0FF8C",
           "animated": true,
           "italic": true
+        },
+        {
+          "text": "DEV",
+          "color": "#FFFFFF",
+          "sup": true
         }
       ]
     },
@@ -328,26 +333,14 @@
       "parts": [
         {
           "text": "zAura",
-          "color": "#FFFFFF"
+          "color": "#FFFFFF",
+          "italic": true
         },
         {
-          "text": "T",
-          "color": "#FFFF00",
-          "sup": true
-        },
-        {
-          "text": "e",
-          "color": "#FFD700",
-          "sup": true
-        },
-        {
-          "text": "s",
-          "color": "#FF9900",
-          "sup": true
-        },
-        {
-          "text": "t\n",
-          "color": "#FF8400",
+          "text": "test",
+          "color": "#FF0000",
+          "gradientTo": "#00FF00",
+          "animated": true,
           "sup": true
         }
       ]
