@@ -385,6 +385,22 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "japones"
+      ],
+      "parts": [
+        {
+          "text": "japones",
+          "color": "#FFFFFF"
+        },
+        {
+          "text": "[HERO]",
+          "color": "#FF0000",
+          "sup": true
+        }
+      ]
     }
   ],
   "banned": []
