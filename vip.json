@@ -443,26 +443,6 @@
     },
     {
       "names": [
-        "junior_"
-      ],
-      "parts": [
-        {
-          "text": "junior_",
-          "color": "#0000FF",
-          "gradientTo": "#00FFFF",
-          "animated": true
-        },
-        {
-          "text": "o cachorro",
-          "color": "#0000FF",
-          "gradientTo": "#00FFFF",
-          "animated": true,
-          "sup": true
-        }
-      ]
-    },
-    {
-      "names": [
         "stumblefast"
       ],
       "parts": [
