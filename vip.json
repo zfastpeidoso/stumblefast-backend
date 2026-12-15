@@ -143,6 +143,10 @@
         {
           "text": "[W]",
           "color": "#FFFF00"
+        },
+        {
+          "text": "[W]",
+          "color": "#00FFFF"
         }
       ]
     },
