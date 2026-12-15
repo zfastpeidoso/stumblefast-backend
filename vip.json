@@ -117,7 +117,7 @@
           "color": "#0000FF",
           "gradientTo": "#00FFFF",
           "animated": true,
-          "sup": true
+          "italic": true
         }
       ]
     },
