@@ -428,6 +428,20 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "wxznfov"
+      ],
+      "parts": [
+        {
+          "text": "wxznfov",
+          "color": "#FF7373",
+          "italic": true,
+          "gradientTo": "#B4FF85",
+          "animated": true
+        }
+      ]
     }
   ],
   "banned": []
