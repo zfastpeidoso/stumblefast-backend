@@ -109,13 +109,15 @@
     },
     {
       "names": [
-        "dvzk7"
+        "@v2dvzk7"
       ],
       "parts": [
         {
-          "text": "dvzk7",
+          "text": "@v2dvzk7",
           "color": "#0000FF",
-          "gradientTo": "#00FFFF"
+          "gradientTo": "#00FFFF",
+          "animated": true,
+          "sup": true
         }
       ]
     },
