@@ -273,8 +273,8 @@
       "parts": [
         {
           "text": "zfastxzk",
-          "color": "#FF0000",
-          "gradientTo": "#000000",
+          "color": "#0000FF",
+          "gradientTo": "#00FFFF",
           "animated": true,
           "italic": true
         }
