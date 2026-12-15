@@ -244,16 +244,14 @@
         {
           "text": "zguixz.",
           "color": "#0000FF",
-          "italic": true
+          "italic": true,
+          "gradientTo": "#FFFFFF",
+          "animated": true
         },
         {
           "text": "[CC]",
           "color": "#FFFF00",
           "sup": true
-        },
-        {
-          "text": "KING",
-          "color": "#FFFF00"
         }
       ]
     },
