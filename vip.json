@@ -442,6 +442,26 @@
           "animated": true
         }
       ]
+    },
+    {
+      "names": [
+        "ricardoooooo"
+      ],
+      "parts": [
+        {
+          "text": "ricardoooooo",
+          "color": "#FFFFFF",
+          "gradientTo": "#0000FF",
+          "animated": true
+        },
+        {
+          "text": "Ricardo",
+          "color": "#FFFFFF",
+          "gradientTo": "#0000FF",
+          "animated": true,
+          "sup": true
+        }
+      ]
     }
   ],
   "banned": []
