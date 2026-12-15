@@ -364,6 +364,23 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "wy.mrz"
+      ],
+      "parts": [
+        {
+          "text": "wy.mrz",
+          "color": "#FFFFFF",
+          "italic": true
+        },
+        {
+          "text": "KING",
+          "color": "#FFC400",
+          "sup": true
+        }
+      ]
     }
   ],
   "banned": []
