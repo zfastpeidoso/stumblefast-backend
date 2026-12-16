@@ -392,6 +392,11 @@
           "text": "[HERO]",
           "color": "#FF0000",
           "sup": true
+        },
+        {
+          "text": "[67]",
+          "color": "#0000FF",
+          "sup": true
         }
       ]
     },
