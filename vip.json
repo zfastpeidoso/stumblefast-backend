@@ -474,6 +474,25 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "mrz in ttk"
+      ],
+      "parts": [
+        {
+          "text": "MRZ IN TTK",
+          "color": "#FFFFFF",
+          "gradientTo": "#0000FF",
+          "animated": true,
+          "italic": true
+        },
+        {
+          "text": "[CC]",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
     }
   ],
   "banned": []
