@@ -458,6 +458,22 @@
           "animated": true
         }
       ]
+    },
+    {
+      "names": [
+        "road.malandro"
+      ],
+      "parts": [
+        {
+          "text": "road.Malandro",
+          "color": "#FFFFFF"
+        },
+        {
+          "text": "[GLX]",
+          "color": "#8A2BE2",
+          "sup": true
+        }
+      ]
     }
   ],
   "banned": []
