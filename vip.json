@@ -114,8 +114,8 @@
       "parts": [
         {
           "text": "@v2dvzk7",
-          "color": "#FF0000",
-          "gradientTo": "#0000FF",
+          "color": "#9000FF",
+          "gradientTo": "#00FFFF",
           "animated": true,
           "italic": true
         }
