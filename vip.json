@@ -568,13 +568,13 @@
     },
     {
       "names": [
-        "juliaxmz7"
+        "juliaxmz7[w]"
       ],
       "parts": [
         {
-          "text": "Juliaxmz7",
-          "color": "#FF00BB",
-          "gradientTo": "#C400FF",
+          "text": "Juliaxmz7[W]",
+          "color": "#949494",
+          "gradientTo": "#FFFFFF",
           "animated": true,
           "italic": true
         }
