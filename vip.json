@@ -551,6 +551,25 @@
           "animated": true
         }
       ]
+    },
+    {
+      "names": [
+        "wy x zfast"
+      ],
+      "parts": [
+        {
+          "text": "wy x zfast",
+          "color": "#FF8585",
+          "gradientTo": "#940000",
+          "italic": true,
+          "animated": true
+        },
+        {
+          "text": "[BOSS]",
+          "color": "#CC8B2F",
+          "sup": true
+        }
+      ]
     }
   ],
   "banned": []
