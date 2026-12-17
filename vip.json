@@ -125,14 +125,14 @@
       "parts": [
         {
           "text": "@v2dvzk7",
-          "color": "#9000FF",
-          "gradientTo": "#00FFFF",
-          "animated": true,
-          "italic": true
+          "color": "#FF00FF",
+          "italic": true,
+          "gradientTo": "#000000",
+          "animated": true
         },
         {
-          "text": "PRODIGIO",
-          "color": "#00FFFF",
+          "text": "DEV",
+          "color": "#8A2BE2",
           "sup": true
         }
       ]
