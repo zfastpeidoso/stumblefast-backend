@@ -518,13 +518,27 @@
     },
     {
       "names": [
-        "zgulagula"
+        "drx."
       ],
       "parts": [
         {
-          "text": "zGulaGula",
+          "text": "drx.",
+          "color": "#00FFFF",
+          "gradientTo": "#FF00FF",
+          "animated": true
+        }
+      ]
+    },
+    {
+      "names": [
+        "dexy"
+      ],
+      "parts": [
+        {
+          "text": "dexy",
           "color": "#FFFFFF",
-          "gradientTo": "#FFB87A",
+          "gradientTo": "#000000",
+          "italic": true,
           "animated": true
         }
       ]
