@@ -285,20 +285,15 @@
     },
     {
       "names": [
-        "zfastzk xmas"
+        "zfastttttttt"
       ],
       "parts": [
         {
-          "text": "zfastzk xmas",
-          "color": "#FF7070",
-          "gradientTo": "#C0FF8C",
+          "text": "zfastttttttt",
+          "color": "#FFFFFF",
+          "gradientTo": "#FF3D81",
           "animated": true,
           "italic": true
-        },
-        {
-          "text": "DEV",
-          "color": "#FFFFFF",
-          "sup": true
         }
       ]
     },
