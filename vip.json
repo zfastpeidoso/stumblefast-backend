@@ -20,7 +20,9 @@
       "parts": [
         {
           "text": "Vtw.",
-          "color": "#FFA500"
+          "color": "#FFA500",
+          "gradientTo": "#FFFFFF",
+          "animated": true
         },
         {
           "text": "[BOSS]",
@@ -36,7 +38,9 @@
       "parts": [
         {
           "text": "Mts_tsola",
-          "color": "#FF9900"
+          "color": "#FF9900",
+          "gradientTo": "#FFFFFF",
+          "animated": true
         },
         {
           "text": "[W]",
@@ -56,7 +60,10 @@
       "parts": [
         {
           "text": "yoc aura.",
-          "color": "#0000FF"
+          "color": "#0000FF",
+          "gradientTo": "#FFFFFF",
+          "italic": true,
+          "animated": true
         },
         {
           "text": "PRO",
@@ -72,7 +79,9 @@
       "parts": [
         {
           "text": "smp.honred",
-          "color": "#FF0000"
+          "color": "#FF0000",
+          "gradientTo": "#FFFFFF",
+          "animated": true
         },
         {
           "text": "[CC]",
@@ -88,7 +97,9 @@
       "parts": [
         {
           "text": "aria",
-          "color": "#9900FF"
+          "color": "#9900FF",
+          "gradientTo": "#FFFFFF",
+          "animated": true
         },
         {
           "text": "EG",
@@ -165,7 +176,9 @@
         {
           "text": "always god",
           "color": "#0000FF",
-          "italic": true
+          "italic": true,
+          "gradientTo": "#FFFFFF",
+          "animated": true
         },
         {
           "text": "[W]",
@@ -209,7 +222,9 @@
       "parts": [
         {
           "text": "Limaxp7",
-          "color": "#FF0000"
+          "color": "#FF0000",
+          "gradientTo": "#FFFFFF",
+          "animated": true
         },
         {
           "text": "[CC]",
@@ -225,19 +240,14 @@
       "parts": [
         {
           "text": "Kauazinho",
-          "color": "#0000FF"
-        },
-        {
-          "text": "[W]",
-          "color": "#000000"
+          "color": "#FFFFFF",
+          "gradientTo": "#FF8400",
+          "animated": true,
+          "italic": true
         },
         {
           "text": "[SF]",
           "color": "#FF3D81"
-        },
-        {
-          "text": "[RH]",
-          "color": "#000088"
         }
       ]
     },
@@ -267,14 +277,13 @@
       "parts": [
         {
           "text": "Lczin",
-          "color": "#8A2BE2"
+          "color": "#8A2BE2",
+          "italic": true,
+          "gradientTo": "#FFFFFF",
+          "animated": true
         },
         {
           "text": "[SF]",
-          "color": "#FF3D81"
-        },
-        {
-          "text": "[W]",
           "color": "#FF3D81"
         }
       ]
@@ -305,7 +314,9 @@
       "parts": [
         {
           "text": "xgarcia",
-          "color": "#FF9900"
+          "color": "#FF9900",
+          "gradientTo": "#FFFFFF",
+          "animated": true
         },
         {
           "text": "[BOSS]",
@@ -322,7 +333,9 @@
         {
           "text": "_lczinqz7",
           "color": "#0000FF",
-          "italic": true
+          "italic": true,
+          "gradientTo": "#FFFFFF",
+          "animated": true
         },
         {
           "text": "[CC]",
@@ -358,7 +371,9 @@
         {
           "text": "yordsp",
           "color": "#00FF00",
-          "italic": true
+          "italic": true,
+          "gradientTo": "#FFFFFF",
+          "animated": true
         },
         {
           "text": "Admin",
@@ -412,7 +427,9 @@
       "parts": [
         {
           "text": "Abdiel_BR",
-          "color": "#FF9900"
+          "color": "#FF9900",
+          "gradientTo": "#FFFFFF",
+          "animated": true
         },
         {
           "text": "[BOSS]",
@@ -447,19 +464,6 @@
           "color": "#FF7373",
           "italic": true,
           "gradientTo": "#B4FF85",
-          "animated": true
-        }
-      ]
-    },
-    {
-      "names": [
-        "stumblefast"
-      ],
-      "parts": [
-        {
-          "text": "stumblefast",
-          "color": "#FF0000",
-          "gradientTo": "#FFFF00",
           "animated": true
         }
       ]
