@@ -570,6 +570,20 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "juliaxmz7"
+      ],
+      "parts": [
+        {
+          "text": "Juliaxmz7",
+          "color": "#FF00BB",
+          "gradientTo": "#C400FF",
+          "animated": true,
+          "italic": true
+        }
+      ]
     }
   ],
   "banned": []
