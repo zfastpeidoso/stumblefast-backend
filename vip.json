@@ -118,6 +118,11 @@
           "gradientTo": "#00FFFF",
           "animated": true,
           "italic": true
+        },
+        {
+          "text": "PRODIGIO",
+          "color": "#00FFFF",
+          "sup": true
         }
       ]
     },
