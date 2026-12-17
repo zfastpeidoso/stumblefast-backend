@@ -515,6 +515,19 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "zgulagula"
+      ],
+      "parts": [
+        {
+          "text": "zGulaGula",
+          "color": "#FFFFFF",
+          "gradientTo": "#FFB87A",
+          "animated": true
+        }
+      ]
     }
   ],
   "banned": []
