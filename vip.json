@@ -493,6 +493,28 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "cristianty4k"
+      ],
+      "parts": [
+        {
+          "text": "CristianTY4K",
+          "color": "#FFFFFF",
+          "gradientTo": "#0000FF",
+          "animated": true,
+          "italic": true
+        },
+        {
+          "text": "GG",
+          "color": "#FFFFFF",
+          "gradientTo": "#0000FF",
+          "animated": true,
+          "italic": true,
+          "sup": true
+        }
+      ]
     }
   ],
   "banned": []
