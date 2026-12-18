@@ -544,20 +544,27 @@
     },
     {
       "names": [
-        "wy x zfast"
+        "rique"
       ],
       "parts": [
         {
-          "text": "wy x zfast",
-          "color": "#FF8585",
-          "gradientTo": "#940000",
-          "italic": true,
+          "text": "Rique",
+          "color": "#F5D45F",
+          "gradientTo": "#A1810D",
+          "animated": true
+        },
+        {
+          "text": "[W]",
+          "color": "#000000",
+          "gradientTo": "#7D0000",
           "animated": true
         },
         {
           "text": "[BOSS]",
-          "color": "#CC8B2F",
-          "sup": true
+          "color": "#FFFF00",
+          "sup": true,
+          "gradientTo": "#FF0000",
+          "animated": true
         }
       ]
     },
