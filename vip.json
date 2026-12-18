@@ -580,6 +580,20 @@
           "italic": true
         }
       ]
+    },
+    {
+      "names": [
+        "pxgnttk"
+      ],
+      "parts": [
+        {
+          "text": "pxgnTTK",
+          "color": "#00FA7D",
+          "gradientTo": "#FFFFFF",
+          "animated": true,
+          "italic": true
+        }
+      ]
     }
   ],
   "banned": []
