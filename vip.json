@@ -124,16 +124,10 @@
       ],
       "parts": [
         {
-          "text": "AnaJuliaxmz7",
+          "text": "AnaJuliaxmz7[W]",
           "color": "#353973",
           "italic": true,
           "gradientTo": "#000000",
-          "animated": true
-        },
-        {
-          "text": "[W]",
-          "color": "#FF00EE",
-          "gradientTo": "#2B1C42",
           "animated": true
         }
       ]
