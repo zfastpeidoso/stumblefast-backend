@@ -407,6 +407,11 @@
           "text": "[67]",
           "color": "#0000FF",
           "sup": true
+        },
+        {
+          "text": "Winner",
+          "color": "#FFFF00",
+          "sup": true
         }
       ]
     },
