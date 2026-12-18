@@ -124,10 +124,16 @@
       ],
       "parts": [
         {
-          "text": "Anajuliamz7[W]",
+          "text": "Anajuliamz7",
           "color": "#9900FF",
           "italic": true,
           "gradientTo": "#0000FF",
+          "animated": true
+        },
+        {
+          "text": "[W]",
+          "color": "#000000",
+          "gradientTo": "#FFFFFF",
           "animated": true
         }
       ]
