@@ -411,7 +411,9 @@
         {
           "text": "Winner",
           "color": "#FFFF00",
-          "sup": true
+          "sup": true,
+          "gradientTo": "#FFFFFF",
+          "animated": true
         }
       ]
     },
