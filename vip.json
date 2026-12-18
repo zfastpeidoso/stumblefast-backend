@@ -124,17 +124,10 @@
       ],
       "parts": [
         {
-          "text": "Anajuliamz7",
-          "color": "#000000",
+          "text": "Anajuliamz7[W]",
+          "color": "#9900FF",
           "italic": true,
-          "gradientTo": "#00FFFF",
-          "animated": true
-        },
-        {
-          "text": "QUERO PENIS",
-          "color": "#FFFFFF",
-          "sup": true,
-          "gradientTo": "#00FF00",
+          "gradientTo": "#0000FF",
           "animated": true
         }
       ]
