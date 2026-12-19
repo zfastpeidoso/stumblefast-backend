@@ -602,6 +602,21 @@
           "italic": true
         }
       ]
+    },
+    {
+      "names": [
+        "max wfast"
+      ],
+      "parts": [
+        {
+          "text": "Max Wfast",
+          "color": "#FFFFFF"
+        },
+        {
+          "text": "[WIN]",
+          "color": "#FFFF00"
+        }
+      ]
     }
   ],
   "banned": []
