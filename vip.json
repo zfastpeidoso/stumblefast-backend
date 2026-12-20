@@ -617,6 +617,20 @@
           "color": "#FFFF00"
         }
       ]
+    },
+    {
+      "names": [
+        ".l zin midia"
+      ],
+      "parts": [
+        {
+          "text": ".L zin midia",
+          "color": "#FFFFFF",
+          "italic": true,
+          "gradientTo": "#0000FF",
+          "animated": true
+        }
+      ]
     }
   ],
   "banned": []
