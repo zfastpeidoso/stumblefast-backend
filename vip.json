@@ -651,6 +651,21 @@
           "color": "#FF0000"
         }
       ]
+    },
+    {
+      "names": [
+        "japoneswinner"
+      ],
+      "parts": [
+        {
+          "text": "japonesWinner",
+          "color": "#FFFFFF"
+        },
+        {
+          "text": "[S]",
+          "color": "#FF3D81"
+        }
+      ]
     }
   ],
   "banned": []
