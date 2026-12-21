@@ -631,6 +631,21 @@
           "animated": true
         }
       ]
+    },
+    {
+      "names": [
+        "wanderson"
+      ],
+      "parts": [
+        {
+          "text": "Wanderson",
+          "color": "#FFFFFF"
+        },
+        {
+          "text": "[B]",
+          "color": "#FF0000"
+        }
+      ]
     }
   ],
   "banned": []
