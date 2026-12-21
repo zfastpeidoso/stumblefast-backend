@@ -335,18 +335,33 @@ const EPIC_WHEEL_SPECIALS = [
 const EPIC_WHEEL_SPECIAL_CHANCE = 1;
 const EPIC_WHEEL_MYTHIC = "SKIN587"; // Toxic Boxer
 const EPIC_WHEEL_MYTHIC_CHANCE = 0.5;
-const EPIC_WHEEL_INCLUDE_HIDDEN = false; // skins épicas "Hidden" do catálogo ficam de fora
+const EPIC_WHEEL_INCLUDE_HIDDEN = true; // inclui todas as skins épicas, inclusive Hidden
 const EPIC_WHEEL_DUPLICATE_FICHAS = 20;  // reembolso em fichas se cair skin repetida
 
 // Quantas fatias a roda tem (4 especiais + 1 mítica + o resto de épicas espalhadas pelo catálogo).
-// 32 = tamanho das roletas do jogo. Com as 310 de uma vez a lista de chances não carregava (tudo "Boxer Bone").
-// 0 = todas as épicas (só use se a lista carregar direito no seu jogo).
-const EPIC_WHEEL_MAX_SLICES = 32;
+// 0 = todas as épicas que o jogo da versão atual conhece. 32 = tamanho das roletas oficiais.
+const EPIC_WHEEL_MAX_SLICES = 0;
+
+// O jogo (cliente) só conhece skins até a versão dele (SharedData.Versions.Max, hoje 0.64).
+// Skin mais nova que isso aparece como "Boxer Bone" na roleta, então fica fora.
+function skinVersionTuple(v) {
+  return String(v || "0").split(".").map(n => parseInt(n, 10) || 0);
+}
+function skinVersionLte(v, max) {
+  const a = skinVersionTuple(v), b = skinVersionTuple(max);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const x = a[i] || 0, y = b[i] || 0;
+    if (x !== y) return x < y;
+  }
+  return true;
+}
+const CLIENT_MAX_VERSION = (SharedData.Versions && SharedData.Versions.Max) || "0.64";
 
 function buildEpicWheelRewards() {
   const reserved = new Set([...EPIC_WHEEL_SPECIALS, EPIC_WHEEL_MYTHIC, ...FREE_SKINS]);
   let epics = [...new Set((SharedData.Skins_v4 || [])
-    .filter(x => x && x.SkinID && String(x.Rarity).toUpperCase() === "EPIC"
+    .filter(x => x && x.SkinID && x.SkinID !== "SKIN1"
+      && String(x.Rarity).toUpperCase() === "EPIC"
       && !reserved.has(x.SkinID) && (EPIC_WHEEL_INCLUDE_HIDDEN || !x.Hidden))
     .map(x => x.SkinID))];
   const fixed = EPIC_WHEEL_SPECIALS.length + 1;
@@ -389,7 +404,7 @@ function buildEpicWheelRewards() {
   const oldShop = gachas.findIndex(g => g && g.Id === ID);
   if (oldShop >= 0) gachas.splice(oldShop, 1);
   const base = gachas.find(g => g && g.Id === "custom_legendary_wheel") || {};
-  const featured = rewards.slice(0, 32).map(r => r.typeInfo); // vitrine mostra as 32 primeiras
+  const featured = [...new Set(rewards.slice(0, 32).map(r => r.typeInfo))].filter(id => id !== "SKIN1"); // vitrine mostra até 32 skins únicas, sem SKIN1
   gachas.push({
     ...base,
     Id: ID,
