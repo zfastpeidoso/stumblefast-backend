@@ -333,8 +333,8 @@ const EPIC_WHEEL_SPECIALS = [
   "SKIN215"  // Sei Taishogun
 ];
 const EPIC_WHEEL_SPECIAL_CHANCE = 1;
-const EPIC_WHEEL_MYTHIC = "SKIN587"; // Toxic Boxer
-const EPIC_WHEEL_MYTHIC_CHANCE = 0.5;
+const EPIC_WHEEL_MYTHIC = "SKIN587"; // Toxic Boxer (bloqueada nesta roleta)
+const EPIC_WHEEL_MYTHIC_CHANCE = 0;
 const EPIC_WHEEL_INCLUDE_HIDDEN = true; // inclui todas as skins épicas, inclusive Hidden
 const EPIC_WHEEL_DUPLICATE_FICHAS = 20;  // reembolso em fichas se cair skin repetida
 
@@ -375,7 +375,6 @@ function buildEpicWheelRewards() {
   const mk = (id, chance) => ({ min: 1, type: "SKIN", typeInfo: id, chance });
   return [
     ...EPIC_WHEEL_SPECIALS.map(id => mk(id, EPIC_WHEEL_SPECIAL_CHANCE)),
-    mk(EPIC_WHEEL_MYTHIC, EPIC_WHEEL_MYTHIC_CHANCE),
     ...epics.map(id => mk(id, epicEach))
   ];
 }
@@ -414,8 +413,8 @@ function buildEpicWheelRewards() {
     Popup: false,
     BackgroundImage: "charBG_epic", // fundo roxo (o mesmo das roletas épicas oficiais)
     Header: "EPIC_WHEEL_NAME",       // chave de tradução oficial = "Epic Wheel"
-    Description: "Skins épicas, 4 especiais e a mítica Toxic Boxer. Custa 67 Fichas!",
-    SkinReferenceID: EPIC_WHEEL_MYTHIC, // personagem de capa da roleta (vazio fazia aparecer a SKIN1)
+    Description: "Skins épicas e 4 especiais. Custa 67 Fichas!",
+    SkinReferenceID: EPIC_WHEEL_SPECIALS[0], // personagem de capa sem Boxer Bone ou Toxic Boxer
     RotationItemList: featured,
     Category: "SKINS",
     Priority: (Number(base.Priority) || 13) - 1
