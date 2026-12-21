@@ -597,9 +597,14 @@
         {
           "text": "pxgnTTK",
           "color": "#00FA7D",
-          "gradientTo": "#FFFFFF",
+          "gradientTo": "#00FFFF",
           "animated": true,
           "italic": true
+        },
+        {
+          "text": "[CC]",
+          "color": "#00FFFF",
+          "sup": true
         }
       ]
     },
