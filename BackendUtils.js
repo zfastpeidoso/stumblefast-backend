@@ -338,33 +338,78 @@ const EPIC_WHEEL_MYTHIC_CHANCE = 0.5;
 const EPIC_WHEEL_INCLUDE_HIDDEN = false; // skins épicas "Hidden" do catálogo ficam de fora
 const EPIC_WHEEL_DUPLICATE_FICHAS = 20;  // reembolso em fichas se cair skin repetida
 
+// Quantas fatias a roda tem. 0 = todas (todas as épicas + 4 especiais + mítica).
+// Se a roda ficar pesada/estranha no jogo, coloque 32 (tamanho da Legendary Wheel).
+const EPIC_WHEEL_MAX_SLICES = 0;
+
 function buildEpicWheelRewards() {
   const reserved = new Set([...EPIC_WHEEL_SPECIALS, EPIC_WHEEL_MYTHIC, ...FREE_SKINS]);
-  const epics = [...new Set((SharedData.Skins_v4 || [])
+  let epics = [...new Set((SharedData.Skins_v4 || [])
     .filter(x => x && x.SkinID && String(x.Rarity).toUpperCase() === "EPIC"
       && !reserved.has(x.SkinID) && (EPIC_WHEEL_INCLUDE_HIDDEN || !x.Hidden))
     .map(x => x.SkinID))];
+  const fixed = EPIC_WHEEL_SPECIALS.length + 1;
+  if (EPIC_WHEEL_MAX_SLICES > fixed && epics.length > EPIC_WHEEL_MAX_SLICES - fixed) {
+    const want = EPIC_WHEEL_MAX_SLICES - fixed;
+    const step = epics.length / want;
+    epics = Array.from({ length: want }, (_, i) => epics[Math.floor(i * step)]);
+  }
   const epicTotal = 100 - EPIC_WHEEL_SPECIALS.length * EPIC_WHEEL_SPECIAL_CHANCE - EPIC_WHEEL_MYTHIC_CHANCE;
   const epicEach = epics.length ? epicTotal / epics.length : 0;
+  const mk = (id, chance) => ({ min: 1, type: "SKIN", typeInfo: id, chance });
   return [
-    ...EPIC_WHEEL_SPECIALS.map(id => ({ Weight: EPIC_WHEEL_SPECIAL_CHANCE, Rarity: "Special", Type: "SKIN", CosmeticId: id })),
-    { Weight: EPIC_WHEEL_MYTHIC_CHANCE, Rarity: "Mythic", Type: "SKIN", CosmeticId: EPIC_WHEEL_MYTHIC },
-    ...epics.map(id => ({ Weight: epicEach, Rarity: "Epic", Type: "SKIN", CosmeticId: id }))
+    ...EPIC_WHEEL_SPECIALS.map(id => mk(id, EPIC_WHEEL_SPECIAL_CHANCE)),
+    mk(EPIC_WHEEL_MYTHIC, EPIC_WHEEL_MYTHIC_CHANCE),
+    ...epics.map(id => mk(id, epicEach))
   ];
 }
 
-// Aplica a roleta no catálogo em memória (o jogo recebe isso em /user/config)
+// Cria a "Epic Wheel" copiando o jeito da Legendary Wheel (custom_legendary_wheel):
+//   1) um item em PurchasableItems (Source "gacha") com preço e prêmios
+//   2) uma vitrine em ShopDef.Gachas para aparecer na loja
+// O jogo recebe isso em /user/config e compra em /economy/purchasegasha (purchaseGasha).
 (function applyEpicWheel() {
+  const ID = "custom_epic_wheel";
+  const rewards = buildEpicWheelRewards();
+
   const items = SharedData.PurchasableItems || (SharedData.PurchasableItems = []);
-  let wheel = items.find(i => i && i.Name === "EpicSpinWheel");
-  if (!wheel) {
-    wheel = { Name: "EpicSpinWheel", Type: "EpicSpin", analyticsPrices: [], CooldownSeconds: 0, Source: "EpicSpin" };
-    items.push(wheel);
-  }
-  wheel.prices = [{ currency: "dust", amount: EPIC_WHEEL_PRICE_FICHAS }];
-  wheel.SpinRewards = buildEpicWheelRewards();
-  console.log(`[EpicWheel] ${wheel.SpinRewards.length} prêmios, preço ${EPIC_WHEEL_PRICE_FICHAS} fichas`);
+  const oldItem = items.findIndex(i => i && i.Name === ID);
+  if (oldItem >= 0) items.splice(oldItem, 1);
+  items.push({
+    Name: ID,
+    Source: "gacha",
+    analyticsPrices: [],
+    prices: [{ currency: "dust", amount: EPIC_WHEEL_PRICE_FICHAS }], // fichas
+    rewards
+  });
+
+  const shop = SharedData.ShopDef || (SharedData.ShopDef = {});
+  const gachas = shop.Gachas || (shop.Gachas = []);
+  const oldShop = gachas.findIndex(g => g && g.Id === ID);
+  if (oldShop >= 0) gachas.splice(oldShop, 1);
+  const base = gachas.find(g => g && g.Id === "custom_legendary_wheel") || {};
+  const featured = rewards.slice(0, 32).map(r => r.typeInfo); // vitrine mostra as 32 primeiras
+  gachas.push({
+    ...base,
+    Id: ID,
+    PurchasableItem: ID,
+    StartDateTime: "2024-01-01T00:00:00Z",
+    EndDateTime: "2099-12-31T23:59:59Z",
+    Popup: false,
+    Header: "Epic Wheel",
+    Description: "Skins épicas, 4 especiais e a mítica Toxic Boxer. Custa 67 Fichas!",
+    SkinReferenceID: "",
+    RotationItemList: featured,
+    Category: "SKINS",
+    Priority: (Number(base.Priority) || 13) - 1
+  });
+  console.log(`[EpicWheel] ${rewards.length} prêmios, ${EPIC_WHEEL_PRICE_FICHAS} fichas`);
 })();
+
+// ===== EMOTES ESPECIAIS BLOQUEADOS (raridade SPECIAL; animações/danças continuam liberadas) =====
+const SPECIAL_EMOTE_IDS = new Set((SharedData.Emotes_v2 || [])
+  .filter(e => e && e.ID && String(e.Rarity).toUpperCase() === "SPECIAL").map(e => e.ID));
+const UNLOCKED_EMOTES = ALL_EMOTES.filter(id => !SPECIAL_EMOTE_IDS.has(id));
 
 // ===== LISTA DE NOMES COLORIDOS (VIP) =====
 // A lista vem do vip.json (editado pelo site vip_editor.html, que faz commit no GitHub).
@@ -556,7 +601,7 @@ class UserModel {
       amount: 3
     }],
     skins: [...FREE_SKINS],
-    emotes: [...new Set(["emote_cry", "emote_hi", "emote_gg", "emote_haha", "emote_happy", ...ALL_EMOTES])],
+    emotes: [...new Set(["emote_cry", "emote_hi", "emote_gg", "emote_haha", "emote_happy", ...UNLOCKED_EMOTES])],
     animations: [...new Set(["animation1", ...ALL_ANIMATIONS])],
     footsteps: [...new Set(["footsteps_smoke", ...ALL_FOOTSTEPS])],
     friends: [],
@@ -1162,7 +1207,14 @@ static async login(req, res) {
             }
           }
           const an = mergeAllCosmetics(user.animations, ALL_ANIMATIONS); if (an) grant.animations = an;
-          const em = mergeAllCosmetics(user.emotes, ALL_EMOTES); if (em) grant.emotes = em;
+          // Emotes especiais bloqueados: uma única vez por conta, tira os SPECIAL que foram liberados antes
+          let emotesNow = user.emotes;
+          if (!user.specialEmotesLockedV1) {
+            emotesNow = (user.emotes || []).filter(id => !SPECIAL_EMOTE_IDS.has(id));
+            grant.emotes = emotesNow;
+            grant.specialEmotesLockedV1 = true;
+          }
+          const em = mergeAllCosmetics(emotesNow, UNLOCKED_EMOTES); if (em) grant.emotes = em;
           const fs = mergeAllCosmetics(user.footsteps, ALL_FOOTSTEPS); if (fs) grant.footsteps = fs;
           if (Object.keys(grant).length) user = await UserModel.update(user.stumbleId, grant);
         } catch (cosErr) {
@@ -1492,6 +1544,10 @@ static async login(req, res) {
             }
         };
 
+        if (SPECIAL_EMOTE_IDS.has(ItemId) && !(user.emotes || []).includes(ItemId)) {
+            return res.status(403).json({ message: 'emote bloqueado' });
+        }
+
         if (Category === 'Skin' && !(user.skins || []).includes(ItemId)) {
             return res.status(403).json({ message: 'skin bloqueada' });
         }
@@ -1544,6 +1600,11 @@ static async login(req, res) {
 
       if (skin && !(user.skins || []).includes(skin)) {
         return res.status(403).json({ message: 'skin bloqueada' });
+      }
+      for (const em of [emote1, emote2, emote3, emote4]) {
+        if (em && SPECIAL_EMOTE_IDS.has(em) && !(user.emotes || []).includes(em)) {
+          return res.status(403).json({ message: 'emote bloqueado' });
+        }
       }
 
       const updates = {
