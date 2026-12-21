@@ -1982,6 +1982,13 @@ class EconomyController {
         return res.status(404).json({ error: 'ITEM_NOT_FOUND' });
       }
 
+      // Roletas (Gacha) nunca devem cair aqui: este fluxo entregaria TODOS os rewards da roda.
+      if (String(item.Source || '').toLowerCase() === 'gacha') {
+        req.params.itemId = itemId;
+        req.params.count = req.params.count || '1';
+        return EconomyController.purchaseGasha(req, res);
+      }
+
       const price = (item.prices && item.prices[0]) || (item.Prices && item.Prices[0]) || null;
       if (!price) {
         Console.error('Economy', `purchase invalid price for item=${itemId}`);
