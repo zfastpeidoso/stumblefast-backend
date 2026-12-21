@@ -338,9 +338,10 @@ const EPIC_WHEEL_MYTHIC_CHANCE = 0.5;
 const EPIC_WHEEL_INCLUDE_HIDDEN = false; // skins épicas "Hidden" do catálogo ficam de fora
 const EPIC_WHEEL_DUPLICATE_FICHAS = 20;  // reembolso em fichas se cair skin repetida
 
-// Quantas fatias a roda tem. 0 = todas (todas as épicas + 4 especiais + mítica).
-// Se a roda ficar pesada/estranha no jogo, coloque 32 (tamanho da Legendary Wheel).
-const EPIC_WHEEL_MAX_SLICES = 0;
+// Quantas fatias a roda tem (4 especiais + 1 mítica + o resto de épicas espalhadas pelo catálogo).
+// 32 = tamanho das roletas do jogo. Com as 310 de uma vez a lista de chances não carregava (tudo "Boxer Bone").
+// 0 = todas as épicas (só use se a lista carregar direito no seu jogo).
+const EPIC_WHEEL_MAX_SLICES = 32;
 
 function buildEpicWheelRewards() {
   const reserved = new Set([...EPIC_WHEEL_SPECIALS, EPIC_WHEEL_MYTHIC, ...FREE_SKINS]);
