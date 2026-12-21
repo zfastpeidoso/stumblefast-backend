@@ -317,6 +317,55 @@ function mergeAllCosmetics(current, all) {
   return set.size !== cur.length ? [...set] : null;
 }
 
+// ===== SKINS BLOQUEADAS: só SKIN1 e SKIN2 vêm de graça =====
+const FREE_SKINS = ["SKIN1", "SKIN2"];
+
+// ===== EPIC WHEEL (roleta paga com FICHAS = moeda "dust") =====
+// Chances (somam 100%):
+//   4 skins especiais ......... 1% cada  (4%)
+//   1 skin mítica ............. 0,5%
+//   todas as skins épicas ..... 95,5% divididos igualmente entre elas
+const EPIC_WHEEL_PRICE_FICHAS = 67;
+const EPIC_WHEEL_SPECIALS = [
+  "SKIN212", // Capt. Goldheart
+  "SKIN214", // Dynamitron
+  "SKIN213", // Inferno Dragon
+  "SKIN215"  // Sei Taishogun
+];
+const EPIC_WHEEL_SPECIAL_CHANCE = 1;
+const EPIC_WHEEL_MYTHIC = "SKIN587"; // Toxic Boxer
+const EPIC_WHEEL_MYTHIC_CHANCE = 0.5;
+const EPIC_WHEEL_INCLUDE_HIDDEN = false; // skins épicas "Hidden" do catálogo ficam de fora
+const EPIC_WHEEL_DUPLICATE_FICHAS = 20;  // reembolso em fichas se cair skin repetida
+
+function buildEpicWheelRewards() {
+  const reserved = new Set([...EPIC_WHEEL_SPECIALS, EPIC_WHEEL_MYTHIC, ...FREE_SKINS]);
+  const epics = [...new Set((SharedData.Skins_v4 || [])
+    .filter(x => x && x.SkinID && String(x.Rarity).toUpperCase() === "EPIC"
+      && !reserved.has(x.SkinID) && (EPIC_WHEEL_INCLUDE_HIDDEN || !x.Hidden))
+    .map(x => x.SkinID))];
+  const epicTotal = 100 - EPIC_WHEEL_SPECIALS.length * EPIC_WHEEL_SPECIAL_CHANCE - EPIC_WHEEL_MYTHIC_CHANCE;
+  const epicEach = epics.length ? epicTotal / epics.length : 0;
+  return [
+    ...EPIC_WHEEL_SPECIALS.map(id => ({ Weight: EPIC_WHEEL_SPECIAL_CHANCE, Rarity: "Special", Type: "SKIN", CosmeticId: id })),
+    { Weight: EPIC_WHEEL_MYTHIC_CHANCE, Rarity: "Mythic", Type: "SKIN", CosmeticId: EPIC_WHEEL_MYTHIC },
+    ...epics.map(id => ({ Weight: epicEach, Rarity: "Epic", Type: "SKIN", CosmeticId: id }))
+  ];
+}
+
+// Aplica a roleta no catálogo em memória (o jogo recebe isso em /user/config)
+(function applyEpicWheel() {
+  const items = SharedData.PurchasableItems || (SharedData.PurchasableItems = []);
+  let wheel = items.find(i => i && i.Name === "EpicSpinWheel");
+  if (!wheel) {
+    wheel = { Name: "EpicSpinWheel", Type: "EpicSpin", analyticsPrices: [], CooldownSeconds: 0, Source: "EpicSpin" };
+    items.push(wheel);
+  }
+  wheel.prices = [{ currency: "dust", amount: EPIC_WHEEL_PRICE_FICHAS }];
+  wheel.SpinRewards = buildEpicWheelRewards();
+  console.log(`[EpicWheel] ${wheel.SpinRewards.length} prêmios, preço ${EPIC_WHEEL_PRICE_FICHAS} fichas`);
+})();
+
 // ===== LISTA DE NOMES COLORIDOS (VIP) =====
 // A lista vem do vip.json (editado pelo site vip_editor.html, que faz commit no GitHub).
 // Se VIP_JSON_URL estiver no .env, o backend também recarrega a lista do GitHub a cada 60s,
@@ -506,7 +555,7 @@ class UserModel {
       item: "CONFIG_VERSION",
       amount: 3
     }],
-    skins: [...new Set(["SKIN1", "SKIN2", ...ALL_SKINS])],
+    skins: [...FREE_SKINS],
     emotes: [...new Set(["emote_cry", "emote_hi", "emote_gg", "emote_haha", "emote_happy", ...ALL_EMOTES])],
     animations: [...new Set(["animation1", ...ALL_ANIMATIONS])],
     footsteps: [...new Set(["footsteps_smoke", ...ALL_FOOTSTEPS])],
@@ -1102,7 +1151,16 @@ static async login(req, res) {
         // Tudo liberado: skins, animações, pegadas e emotes para contas existentes
         try {
           const grant = {};
-          const sk = mergeAllCosmetics(user.skins, ALL_SKINS); if (sk) grant.skins = sk;
+          // Skins bloqueadas: uma única vez por conta, volta só para SKIN1 e SKIN2
+          if (!user.skinsLockedV1) {
+            grant.skins = [...FREE_SKINS];
+            grant.skinsLockedV1 = true;
+            const eq = user.equippedCosmetics && user.equippedCosmetics.skin;
+            if (eq && !FREE_SKINS.includes(eq)) {
+              grant["equippedCosmetics.skin"] = "SKIN1";
+              grant["userProfile.skin"] = "SKIN1";
+            }
+          }
           const an = mergeAllCosmetics(user.animations, ALL_ANIMATIONS); if (an) grant.animations = an;
           const em = mergeAllCosmetics(user.emotes, ALL_EMOTES); if (em) grant.emotes = em;
           const fs = mergeAllCosmetics(user.footsteps, ALL_FOOTSTEPS); if (fs) grant.footsteps = fs;
@@ -1434,6 +1492,10 @@ static async login(req, res) {
             }
         };
 
+        if (Category === 'Skin' && !(user.skins || []).includes(ItemId)) {
+            return res.status(403).json({ message: 'skin bloqueada' });
+        }
+
         if (Category === 'Skin') {
             updates['userProfile.skin'] = ItemId;
         }
@@ -1479,6 +1541,10 @@ static async login(req, res) {
         emote1, emote2, emote3, emote4,
         actionEmote1, actionEmote2, actionEmote3, actionEmote4 
       } = req.body;
+
+      if (skin && !(user.skins || []).includes(skin)) {
+        return res.status(403).json({ message: 'skin bloqueada' });
+      }
 
       const updates = {
         equippedCosmetics: {
@@ -2422,10 +2488,10 @@ class EconomyController {
       if (!spinItem) return res.status(404).json({ error: 'EPIC_SPIN_NOT_CONFIGURED' });
 
       const price = spinItem.prices[0];
-      const currency = price.currency;
+      const currency = price.currency; // "dust" = fichas
       const cost = price.amount;
 
-      const balance = UserModel.getBalanceAmount(user, currency);
+      const balance = await UserModel.getBalanceAmount(user, currency);
       if (balance < cost) return res.status(402).json({ error: 'NOT_ENOUGH_' + currency.toUpperCase() });
 
       await UserModel.removeBalance(user.deviceId, currency, cost);
@@ -2447,8 +2513,8 @@ class EconomyController {
         const hadSkin = (user.skins || []).includes(selected.CosmeticId);
         if (hadSkin) {
           duplicateCurrency = 'dust';
-          duplicateCurrencyAmount = 20;
-          await UserModel.addBalance(user.deviceId, 'dust', 20);
+          duplicateCurrencyAmount = EPIC_WHEEL_DUPLICATE_FICHAS;
+          await UserModel.addBalance(user.deviceId, 'dust', EPIC_WHEEL_DUPLICATE_FICHAS);
         } else {
           await UserModel.addSkin(user.stumbleId, selected.CosmeticId);
         }
