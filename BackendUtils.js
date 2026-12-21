@@ -2128,6 +2128,12 @@ class EconomyController {
         ANIMATION: new Set(user.animations || [])
       };
 
+      // A fila Rewards é o que o cliente usa para animar a roleta: precisa conter SÓ os prêmios deste giro.
+      await database.collections.Users.updateOne(
+        { stumbleId: user.stumbleId },
+        { $set: { Rewards: [] } }
+      );
+
       for (let i = 0; i < drawCount; i++) {
         const reward = pickReward();
         const type = String(reward.type).toUpperCase();
@@ -2273,7 +2279,7 @@ class EconomyController {
         User: userPayload
       };
 
-      Console.log('Economy', `purchaseGasha done: user=${user.stumbleId} rewardsCount=${rewards.length}`);
+      Console.log('Economy', `purchaseGasha done: user=${user.stumbleId} wheel=${wheelName} rewardsCount=${rewards.length} responseRewards=${JSON.stringify(updatedUser.Rewards || [])}`);
       return res.status(200).json({ User: userPayload });
     } catch (err) {
       Console.error('Economy', 'Gasha error:', err);
