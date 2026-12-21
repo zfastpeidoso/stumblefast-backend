@@ -396,9 +396,10 @@ function buildEpicWheelRewards() {
     StartDateTime: "2024-01-01T00:00:00Z",
     EndDateTime: "2099-12-31T23:59:59Z",
     Popup: false,
-    Header: "Epic Wheel",
+    BackgroundImage: "charBG_epic", // fundo roxo (o mesmo das roletas épicas oficiais)
+    Header: "EPIC_WHEEL_NAME",       // chave de tradução oficial = "Epic Wheel"
     Description: "Skins épicas, 4 especiais e a mítica Toxic Boxer. Custa 67 Fichas!",
-    SkinReferenceID: "",
+    SkinReferenceID: EPIC_WHEEL_MYTHIC, // personagem de capa da roleta (vazio fazia aparecer a SKIN1)
     RotationItemList: featured,
     Category: "SKINS",
     Priority: (Number(base.Priority) || 13) - 1
