@@ -674,10 +674,8 @@
       "parts": [
         {
           "text": "sxzinn_YT",
-          "color": "#A49CFF",
-          "italic": true,
-          "gradientTo": "#0000FF",
-          "animated": true
+          "color": "#FF0000",
+          "italic": true
         },
         {
           "text": "[CC]",
