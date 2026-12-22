@@ -666,6 +666,25 @@
           "color": "#FF3D81"
         }
       ]
+    },
+    {
+      "names": [
+        "sxzinn_yt"
+      ],
+      "parts": [
+        {
+          "text": "sxzinn_YT",
+          "color": "#A49CFF",
+          "italic": true,
+          "gradientTo": "#0000FF",
+          "animated": true
+        },
+        {
+          "text": "[CC]",
+          "color": "#FFFF00",
+          "sup": true
+        }
+      ]
     }
   ],
   "banned": []
