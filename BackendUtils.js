@@ -13,6 +13,9 @@ const AntiCheat = require("./AntiCheatUtils");
 const SharedUtils = require("./SharedUtils.js");
 const SharedData = require("./shared.json");
 
+const uuidv4 = () => crypto.randomUUID();
+const escapeRegex = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 class Database {
   constructor() {
     this.mongoUri = process.env.mongoUri;
@@ -34,7 +37,9 @@ class Database {
       TournamentsX: null,
       Anticheat: null,
       Parties: null,
-      CreatorCodes: null
+      CreatorCodes: null,
+      Tournaments: null,
+      TournamentParticipants: null
     };
   }
 
@@ -58,6 +63,8 @@ class Database {
     this.collections.Anticheat = this.db.collection("Anticheat");
     this.collections.Parties = this.db.collection("Parties");
     this.collections.CreatorCodes = this.db.collection("CreatorCodes");
+    this.collections.Tournaments = this.db.collection("Tournaments");
+    this.collections.TournamentParticipants = this.db.collection("TournamentParticipants");
     
     await this.checkOnlineUsers()
     await this.createIndexes();
@@ -109,7 +116,7 @@ class Database {
         }
       }
 
-      if (SharedData.Footsteps?.length > 0) {
+      if (SharedData.Footsteps_v2?.length > 0) {
         await this.collections.Footsteps.deleteMany({});
         for (const footstep of SharedData.Footsteps_v2) {
           await this.collections.Footsteps.insertOne({ ...footstep });
@@ -306,9 +313,18 @@ const MAX_USERNAME_LENGTH = 30000;
 
 // ===== TUDO LIBERADO: skins, animações, pegadas e emotes =====
 const ALL_SKINS = [...new Set((SharedData.Skins_v4 || []).map(x => x.SkinID).filter(Boolean))];
-const ALL_ANIMATIONS = [...new Set((SharedData.Animations_v2 || []).map(x => x.ID).filter(Boolean))];
-const ALL_EMOTES = [...new Set((SharedData.Emotes_v2 || []).map(x => x.ID).filter(Boolean))];
-const ALL_FOOTSTEPS = [...new Set((SharedData.Footsteps_v2 || []).map(x => x.ID).filter(Boolean))];
+// Só entra o que o APK conhece: item de versão mais nova que Versions.Max quebra a tela Personalizar
+const CLIENT_VERSION = (SharedData.Versions && SharedData.Versions.Max) || "0.64";
+const fitsClient = (item) => skinVersionLte(item.Version || "0", CLIENT_VERSION);
+const idsFor = (list) => [...new Set((list || []).filter(x => x && x.ID && fitsClient(x)).map(x => x.ID))];
+const tooNew = (list) => new Set((list || []).filter(x => x && x.ID && !fitsClient(x)).map(x => x.ID));
+const ALL_ANIMATIONS = idsFor(SharedData.Animations_v2);
+const ALL_EMOTES = idsFor(SharedData.Emotes_v2);
+const ALL_FOOTSTEPS = idsFor(SharedData.Footsteps_v2);
+const NEW_ANIMATIONS = tooNew(SharedData.Animations_v2);
+const NEW_EMOTES = tooNew(SharedData.Emotes_v2);
+const NEW_FOOTSTEPS = tooNew(SharedData.Footsteps_v2);
+NEW_EMOTES.add("emote_cry"); // não existe no catálogo
 
 // Junta o que a conta já tem com tudo do catálogo; devolve null se já tem tudo
 function mergeAllCosmetics(current, all) {
@@ -361,13 +377,21 @@ function skinClientVersion(skin) {
   return skin.Version || skin.MinVersion || skin.ClientVersion || skin.AddedVersion || "0";
 }
 
-// Skins que o CLIENTE realmente conhece (evita "Boxer Bone").
-// NÃO usa o catálogo inteiro de Skins_v4 — shared costuma ter skins mais novas que o APK.
-// Só entra o que já aparece em roleta/loja/visual do próprio shared (o cliente desenha essas).
+// Número do SkinID (SKIN123 → 123). Número alto = skin nova que o APK não tem → Boxer Bone.
+function skinIdNumber(id) {
+  const m = /^SKIN(\d+)$/i.exec(String(id || ""));
+  return m ? parseInt(m[1], 10) : 99999;
+}
+// Ajuste no .env se o APK for mais novo/antigo. 350 cobre bem builds ~0.50–0.64.
+const CLIENT_MAX_SKIN_NUM = parseInt(process.env.CLIENT_MAX_SKIN_NUM || "350", 10);
+
+// Skins que o CLIENTE conhece (evita Boxer Bone) SEM ficar só com Red Racer:
+// 1) listas oficiais da loja/roleta
+// 2) catálogo com SkinID <= CLIENT_MAX_SKIN_NUM (skins antigas do APK)
 function getClientSafeSkinIds() {
   const safe = new Set(FREE_SKINS);
   const add = (id) => {
-    if (typeof id === "string" && id.startsWith("SKIN") && id !== "SKIN1") safe.add(id);
+    if (typeof id === "string" && id.startsWith("SKIN")) safe.add(id);
   };
 
   for (const g of (SharedData.ShopDef?.Gachas || [])) {
@@ -379,15 +403,19 @@ function getClientSafeSkinIds() {
     for (const id of (w.SpinVisualDropsList || [])) add(id);
   }
   for (const item of (SharedData.PurchasableItems || [])) {
-    // ignora nossa custom_epic_wheel no safe-set base (ela já se auto-filtra)
     if (item && item.Name === "custom_epic_wheel") continue;
     for (const r of (item.rewards || item.Rewards || [])) {
       const t = String(r.type || r.Type || "").toUpperCase();
       if (t === "SKIN" || t === "COSMETIC") add(r.typeInfo || r.TypeInfo || r.CosmeticId);
     }
   }
-  // especiais da epic wheel (cliente já mostra esses na loja)
   for (const id of EPIC_WHEEL_SPECIALS) add(id);
+
+  // Skins "velhas" o suficiente pro APK — dá variedade na comum/rara
+  for (const s of (SharedData.Skins_v4 || [])) {
+    if (!s || !s.SkinID || s.Hidden) continue;
+    if (skinIdNumber(s.SkinID) <= CLIENT_MAX_SKIN_NUM) add(s.SkinID);
+  }
   return safe;
 }
 
@@ -626,10 +654,18 @@ function vipPlainNameIfStale(username) {
 class UserModel {
   static async create(ip, deviceId, platformData = {}) {
   const now = new Date();
-  const userId = Math.floor(Math.random() * 9999);
+  let userId;
+  do { userId = crypto.randomInt(1, 2000000000); }
+  while (await database.getUserByQuery({ id: userId }));
   // Nome padrão: faster_player (branco) + # e 3 números aleatórios (000 a 999)
-  const randomTag = String(Math.floor(Math.random() * 1000)).padStart(3, "0");
-  const username = `<color=white>faster_player#${randomTag}`;
+  let randomTag, username;
+  let tries = 0;
+  do {
+    // depois de muitas colisões passa a usar mais dígitos
+    randomTag = String(crypto.randomInt(0, tries < 20 ? 1000 : 1000000)).padStart(3, "0");
+    username = `<color=white>faster_player#${randomTag}`;
+    tries++;
+  } while (await database.getUserByQuery({ username }));
   
   let ipCountry = 'US';
   let ipRegion = 'NA';
@@ -658,6 +694,7 @@ class UserModel {
     ip,
     creationDate: now,
     last: now,
+    lastLogin: now,
     newsVersion: 0,
     skillRating: 0,
     experience: 0,
@@ -672,7 +709,7 @@ class UserModel {
       amount: 3
     }],
     skins: [...FREE_SKINS],
-    emotes: [...new Set(["emote_cry", "emote_hi", "emote_gg", "emote_haha", "emote_happy", ...UNLOCKED_EMOTES])],
+    emotes: [...new Set(["emote_hi", "emote_gg", "emote_haha", "emote_happy", ...UNLOCKED_EMOTES])],
     animations: [...new Set(["animation1", ...ALL_ANIMATIONS])],
     footsteps: [...new Set(["footsteps_smoke", ...ALL_FOOTSTEPS])],
     friends: [],
@@ -853,7 +890,7 @@ class UserModel {
       color: 'COLOR1',
       animation: 'animation1',
       footsteps: 'footsteps_smoke',
-      emote1: 'emote_cry',
+      emote1: 'emote_happy',
       emote2: 'emote_hi',
       emote3: 'emote_gg',
       emote4: 'emote_haha',
@@ -958,7 +995,7 @@ class UserModel {
       valueField = "SkillRating";
     }
 
-    if (country && country.toLowerCase() !== "") {
+    if (country && !["", "global"].includes(String(country).toLowerCase())) {
       filter.country = country;
     }
 
@@ -1024,12 +1061,13 @@ class UserModel {
         authData = JSON.parse(decrypted);
       } catch (err) {
         Console.error("Auth", "Error parsing authorization header:", e);
-        return next();
+        return res.status(401).json("UNAUTHORIZED");
       }
     }
 
-    const deviceId = authData.DeviceId || "";
-    const stumbleId = authData.StumbleId || "";
+    const deviceId = String(authData?.DeviceId || "");
+    const stumbleId = String(authData?.StumbleId || "");
+    if (!deviceId && !stumbleId) return res.status(401).json("UNAUTHORIZED");
     const token = authData.Token || "";
     const hash = authData.Hash || "";
     const username = authData.Username || "";
@@ -1057,7 +1095,6 @@ class UserModel {
 
      if (!user) {
       Console.log("Auth", `User not found: DeviceId=${deviceId}, StumbleId=${stumbleId}`);
-      Console.log("Auth", `User not found: ${expectedHash}`);
       return res.status(404).json("usuario nao encontrado");
     }
 
@@ -1166,6 +1203,8 @@ class UserController {
 static async login(req, res) {
     try {
       const { DeviceId, StumbleId, Version } = req.body;
+      // só texto: objeto tipo {"$ne":null} logava na conta de outra pessoa
+      if (typeof DeviceId !== 'string' || (StumbleId && typeof StumbleId !== 'string')) return res.status(400).json({ error: 'invalid id' });
       if (!DeviceId) return res.status(400).json({ error: 'deviceid required' });
 
       const clientIp = req.headers["x-forwarded-for"]?.split(",")[0]?.trim()
@@ -1190,7 +1229,7 @@ static async login(req, res) {
         UserController.bannedDevices.delete(DeviceId);
       }
 
-      let user = await UserModel.findByStumbleId(StumbleId);
+      let user = StumbleId ? await UserModel.findByStumbleId(StumbleId) : null;
       if (!user) user = await UserModel.findByDeviceId(DeviceId);
 
       if (!user) {
@@ -1227,7 +1266,7 @@ static async login(req, res) {
           return res.status(429).json({ error: 'a' });
         }
         
-        user = await UserModel.create(req.ip, DeviceId, { Version });
+        user = await UserModel.create(clientIp, DeviceId, { Version });
       } else {
         if (user.isBanned) return res.status(403).json("BANNED");
         
@@ -1287,6 +1326,23 @@ static async login(req, res) {
           }
           const em = mergeAllCosmetics(emotesNow, UNLOCKED_EMOTES); if (em) grant.emotes = em;
           const fs = mergeAllCosmetics(user.footsteps, ALL_FOOTSTEPS); if (fs) grant.footsteps = fs;
+          // tira das contas o que o APK não tem (já foi distribuído antes)
+          for (const [field, bad] of [["animations", NEW_ANIMATIONS], ["emotes", NEW_EMOTES], ["footsteps", NEW_FOOTSTEPS]]) {
+            const current = grant[field] || user[field] || [];
+            const clean = current.filter(id => !bad.has(id));
+            if (clean.length !== current.length) grant[field] = clean;
+          }
+          const equipped = user.equippedCosmetics || {};
+          for (const [slot, bad, fallback] of [
+            ["animation", NEW_ANIMATIONS, "animation1"],
+            ["footsteps", NEW_FOOTSTEPS, "footsteps_smoke"],
+            ["emote1", NEW_EMOTES, "emote_happy"],
+            ["emote2", NEW_EMOTES, "emote_hi"],
+            ["emote3", NEW_EMOTES, "emote_gg"],
+            ["emote4", NEW_EMOTES, "emote_haha"]
+          ]) {
+            if (bad.has(equipped[slot])) grant[`equippedCosmetics.${slot}`] = fallback;
+          }
           if (Object.keys(grant).length) user = await UserModel.update(user.stumbleId, grant);
         } catch (cosErr) {
           console.error("Erro ao liberar cosmeticos:", cosErr);
@@ -1408,7 +1464,7 @@ static async login(req, res) {
       const config = {
         _SharedVersion: 2,
         Versions: {
-          AndroidLastVersionAvailable: 0.59
+          AndroidLastVersionAvailable: Number(CLIENT_MAX_VERSION)
         },
         BattlePassRotation: SharedData.BattlePassRotation || [],
         BattlePassesV3: SharedData.BattlePasses || [],
@@ -1419,6 +1475,8 @@ static async login(req, res) {
         GameEvents: SharedData.GameEvents || [],
         Animations: SharedData.Animations || [],
         Animations_v2: SharedData.Animations_v2 || [],
+        Emotes_v2: SharedData.Emotes_v2 || [],
+        Footsteps_v2: SharedData.Footsteps_v2 || [],
         AdSettings: SharedData.AdSettings || {},
         AnalyticsSettings: SharedData.AnalyticsSettings || {},
         BackendUrl: SharedData.BackendUrl || "",
@@ -1589,6 +1647,10 @@ static async login(req, res) {
       if (!skinId) {
         return res.status(400).json({ message: 'skinId is required' });
       }
+      // sem isso qualquer jogador desbloqueava qualquer skin
+      if (process.env.ALLOW_ADD_SKIN !== '1') {
+        return res.status(403).json({ message: 'skin bloqueada' });
+      }
 
       await UserModel.addSkin(user.stumbleId, skinId);
       const updatedUser = await UserModel.findByStumbleId(user.stumbleId);
@@ -1602,7 +1664,9 @@ static async login(req, res) {
   static async setEquippedCosmetic(req, res) {
     try {
         const { user } = req;
-        const { Category, ItemId } = req.body;
+        const { Category: rawCategory, ItemId } = req.body;
+        const Category = Object.keys(user.equippedCosmetics || {})
+          .find(k => k.toLowerCase() === String(rawCategory || '').toLowerCase());
 
         if (!Category || !ItemId) {
             return res.status(400).json({ message: 'falta algo' });
@@ -1619,11 +1683,11 @@ static async login(req, res) {
             return res.status(403).json({ message: 'emote bloqueado' });
         }
 
-        if (Category === 'Skin' && !(user.skins || []).includes(ItemId)) {
+        if (Category === 'skin' && !(user.skins || []).includes(ItemId)) {
             return res.status(403).json({ message: 'skin bloqueada' });
         }
 
-        if (Category === 'Skin') {
+        if (Category === 'skin') {
             updates['userProfile.skin'] = ItemId;
         }
 
@@ -1641,11 +1705,11 @@ static async login(req, res) {
     const { type } = req.params;
     const { start = 0, count = 100, country = 'global' } = req.query;
 
-    const startNum = parseInt(start, 10);
-    const countNum = parseInt(count, 10);
+    const startNum = Math.max(0, parseInt(start, 10));
+    const countNum = Math.min(200, Math.max(1, parseInt(count, 10)));
 
-    if (!type) {
-      return res.status(400).json({ error: "O tipo é necessário" });
+    if (type !== "crowns" && type !== "rank") {
+      return res.status(400).json({ error: "Tipo invalido" });
     }
 
     if (isNaN(startNum) || isNaN(countNum)) {
@@ -1709,6 +1773,9 @@ static async login(req, res) {
       const newUsername = `#${CryptoUtils.GenCaracters(11)}`;
       
       await UserModel.update(user.stumbleId, { username: newUsername });
+      await database.collections.Users.updateMany({}, {
+        $pull: { friends: user.stumbleId, sentFriendRequests: user.stumbleId, receivedFriendRequests: user.stumbleId }
+      });
       await database.collections.Users.deleteOne({ deviceId: user.deviceId });
       
       res.json({ message: 'tchauuuuuuu brigado' });
@@ -1764,8 +1831,7 @@ class RoundController {
   static async finishRound(req, res) {
     try {
       const { user } = req;
-      const { Round } = req.body;
-
+      const Round = String(req.body.Round);
 
       const rewards = {
         crowns: Round === '3' ? 1 : Round === '2' ? 0 : 0,
@@ -1776,7 +1842,9 @@ class RoundController {
       const updatedUser = await UserModel.update(user.stumbleId, {
         crowns: user.crowns + rewards.crowns,
         skillRating: user.skillRating + rewards.skillRating,
-        experience: user.experience + rewards.experience
+        experience: user.experience + rewards.experience,
+        "userProfile.crowns": user.crowns + rewards.crowns,
+        "userProfile.experience": user.experience + rewards.experience
       });
 
       res.status(200).json({
@@ -1906,7 +1974,9 @@ Console.log('Round', `Finishing custom round: ${round} for user: ${user.username
       const updatedUser = await UserModel.update(user.stumbleId, {
         crowns: user.crowns + rewards.crowns,
         skillRating: user.skillRating + rewards.skillRating,
-        experience: user.experience + rewards.experience
+        experience: user.experience + rewards.experience,
+        "userProfile.crowns": user.crowns + rewards.crowns,
+        "userProfile.experience": user.experience + rewards.experience
       });
 
       res.status(200).json({
@@ -2656,133 +2726,10 @@ class EconomyController {
   }
 
   static async purchaseEpicSpinWheel(req, res) {
-    try {
-      const { user } = req;
-
-      const spinItem = (SharedData.PurchasableItems || []).find(i => i.Name === 'EpicSpinWheel');
-      if (!spinItem) return res.status(404).json({ error: 'EPIC_SPIN_NOT_CONFIGURED' });
-
-      const price = spinItem.prices[0];
-      const currency = price.currency; // "dust" = fichas
-      const cost = price.amount;
-
-      const balance = await UserModel.getBalanceAmount(user, currency);
-      if (balance < cost) return res.status(402).json({ error: 'NOT_ENOUGH_' + currency.toUpperCase() });
-
-      await UserModel.removeBalance(user.deviceId, currency, cost);
-
-      const rewards = spinItem.SpinRewards || [];
-      const totalWeight = rewards.reduce((s, r) => s + r.Weight, 0);
-      const roll = Math.random() * totalWeight;
-      let weightSum = 0;
-      let selected = rewards[rewards.length - 1];
-      for (const r of rewards) {
-        weightSum += r.Weight;
-        if (roll <= weightSum) { selected = r; break; }
-      }
-
-      let duplicateCurrency = null;
-      let duplicateCurrencyAmount = 0;
-
-      if (selected.Type === 'SKIN') {
-        const hadSkin = (user.skins || []).includes(selected.CosmeticId);
-        if (hadSkin) {
-          duplicateCurrency = 'dust';
-          duplicateCurrencyAmount = EPIC_WHEEL_DUPLICATE_FICHAS;
-          await UserModel.addBalance(user.deviceId, 'dust', EPIC_WHEEL_DUPLICATE_FICHAS);
-        } else {
-          await UserModel.addSkin(user.stumbleId, selected.CosmeticId);
-        }
-      } else if (selected.Type === 'CURRENCY') {
-        await UserModel.addBalance(user.deviceId, selected.CurrencyType, selected.Amount);
-      }
-
-      const rewardEntry = {
-        Amount: selected.Amount || 1,
-        DuplicateCurrency: duplicateCurrency,
-        DuplicateCurrencyAmount: duplicateCurrencyAmount,
-        NestedRewards: [],
-        Rarity: selected.Rarity,
-        Type: selected.Type,
-        TypeInfo: selected.Type === 'SKIN' ? selected.CosmeticId : selected.CurrencyType
-      };
-
-      await database.collections.Users.updateOne(
-        { stumbleId: user.stumbleId },
-        { $push: { Rewards: rewardEntry } }
-      );
-
-      const updatedUser = await UserModel.findByStumbleId(user.stumbleId);
-
-      const mapBalances = (balances = []) => balances.map(b => ({
-        Amount: b.amount || 0,
-        LastGiven: (b.lastGiven instanceof Date ? b.lastGiven.toISOString() : new Date(b.lastGiven || Date.now()).toISOString()),
-        MaxAmount: b.maxAmount || 0,
-        Name: b.name,
-        SecondsPerUnit: b.secondsPerUnit || 0,
-        SecondsSince: b.secondsSince || 0
-      }));
-
-      const battlePassEnd = updatedUser.battlePass?.secondsToEnd
-        ? new Date(Date.now() + (updatedUser.battlePass.secondsToEnd * 1000))
-        : new Date();
-
-      const userPayload = {
-        Age: updatedUser.age || 0,
-        Animations: updatedUser.animations || [],
-        AvailableNewsVersion: updatedUser.availableNewsVersion || 0,
-        Balances: mapBalances(updatedUser.balances || []),
-        BanReason: '',
-        BattlePass: {
-          FreePassRewards: updatedUser.battlePass?.freePassRewards || [],
-          HasPurchased: !!updatedUser.battlePass?.hasPurchased,
-          PassID: updatedUser.battlePass?.passID || 0,
-          PassTokens: updatedUser.battlePass?.passTokens || 0,
-          PremiumPassRewards: updatedUser.battlePass?.premiumPassRewards || [],
-          SecondsToEnd: updatedUser.battlePass?.secondsToEnd || 0,
-          endTime: battlePassEnd.toISOString()
-        },
-        Country: updatedUser.country || 'BR',
-        Created: updatedUser.creationDate ? updatedUser.creationDate.toISOString() : new Date().toISOString(),
-        Crowns: updatedUser.crowns || 0,
-        DeviceId: updatedUser.deviceId,
-        Emotes: updatedUser.emotes || [],
-        Experience: updatedUser.experience || 0,
-        Footsteps: updatedUser.footsteps || [],
-        FreePassRewards: updatedUser.freePassRewards || [],
-        HasBattlePass: !!updatedUser.hasBattlePass,
-        HiddenRating: updatedUser.hiddenRating || 0,
-        Id: updatedUser.id || 0,
-        Inventory: (updatedUser.inventory || []).map(i => ({ Amount: i.amount || 0, Item: i.item, ItemType: i.itemType })),
-        IsBanned: !!updatedUser.isBanned,
-        KidFriendlyMode: updatedUser.kidFriendlyMode || 0,
-        LastLogin: updatedUser.lastLogin ? updatedUser.lastLogin.toISOString() : new Date().toISOString(),
-        LastLuckySpin: updatedUser.lastLuckySpin ? updatedUser.lastLuckySpin.toISOString() : new Date().toISOString(),
-        LatestNewsIdBackend: updatedUser.latestNewsIdBackend || 0,
-        MyOwnCode: updatedUser.MyOwnCode || '',
-        NewsVersion: updatedUser.newsVersion || 0,
-        PassTokens: updatedUser.passTokens || 0,
-        PremiumPassRewards: updatedUser.premiumPassRewards || [],
-        Region: updatedUser.region || 'SA',
-        RewardID: 'deprecated',
-        Rewards: [rewardEntry],
-        SecondsSinceCreated: updatedUser.secondsSinceCreated || 0,
-        SelectedSkin: updatedUser.equippedCosmetics?.skin || 'SKIN1',
-        Settings: { FriendIsOnlinePush: true, InvitedToPartyPush: true, PartyInviteInGameToastNotification: true, PartyInviteToastNotification: true },
-        SkillRating: updatedUser.skillRating || 0,
-        Skins: updatedUser.skins || [],
-        StumbleId: updatedUser.stumbleId,
-        Token: updatedUser.token,
-        Username: updatedUser.username,
-        Version: updatedUser.version || '0'
-      };
-
-      Console.log('Economy', `purchaseEpicSpinWheel done: user=${user.stumbleId} reward=${rewardEntry.TypeInfo} rarity=${selected.Rarity}`);
-      return res.status(200).json({ User: userPayload });
-    } catch (err) {
-      Console.error('Economy', 'EpicSpinWheel error:', err);
-      res.status(500).json({ error: 'INTERNAL_SERVER_ERROR' });
-    }
+    // o item antigo 'EpicSpinWheel' é apagado no boot, então usa a roleta nova
+    req.params.itemId = 'custom_epic_wheel';
+    req.params.count = '1';
+    return EconomyController.purchaseGasha(req, res);
   }
 
   static async purchaseLuckySpinWheel(req, res) {
@@ -2791,6 +2738,10 @@ class EconomyController {
       Console.log('Economy', `purchaseLuckySpinWheel start: user=${user.stumbleId}`);
 
       const now = new Date();
+      const cooldownMs = Number(process.env.LUCKY_SPIN_COOLDOWN_HOURS ?? 24) * 3600000;
+      if (user.lastLuckySpin && now - new Date(user.lastLuckySpin) < cooldownMs) {
+        return res.status(429).json({ error: 'SPIN_ON_COOLDOWN' });
+      }
 
       // Pool da sortuda: prefere SpinVisualDropsList (cliente anima só o que está na lista)
       const skinById = new Map((SharedData.Skins_v4 || []).map(s => [s.SkinID, s]));
@@ -2948,7 +2899,7 @@ class EconomyController {
       const photonJwt = "";
 
       const rarity = String(itemId || '').toUpperCase();
-      const totalCount = Math.max(1, parseInt(count || '1', 10) || 1);
+      const totalCount = Math.min(10, Math.max(1, parseInt(count || '1', 10) || 1));
 
       // Pool SEGURO: só skins que o cliente conhece (listas oficiais da loja/roleta).
       // Pegar "todas as COMMON do Skins_v4" gera Boxer Bone — o APK não tem o asset.
@@ -2991,32 +2942,28 @@ class EconomyController {
         ? (spinOffer.SpinVisualDropsList || []).filter(x => typeof x === 'string' && x.startsWith('SKIN'))
         : [];
 
-      // 1) visual da roleta, da raridade pedida, e que o cliente conhece
+      // 1) visual da roleta (da raridade), que o cliente conhece
       let visualSkinIds = visualSkinIdsRaw.filter(id => {
-        if (!safeIds.has(id)) return false;
+        if (!safeIds.has(id) || FREE_SKINS.includes(id)) return false;
         const s = skinById.get(id);
-        if (!s) return false;
+        if (!s || s.Hidden) return false;
         if ((s.Rarity || '').toUpperCase() !== rarity) return false;
-        if (s.Hidden) return false;
         return true;
       });
 
-      // 2) todas as skins SEGURAS da raridade (listas da loja/roleta, não o catálogo inteiro)
+      // 2) todas as skins SEGURAS da raridade (listas + SkinID <= CLIENT_MAX_SKIN_NUM)
       const byRaritySafe = [...safeIds].filter(id => {
+        if (FREE_SKINS.includes(id)) return false;
         const s = skinById.get(id);
         return s && !s.Hidden && String(s.Rarity || '').toUpperCase() === rarity;
       });
 
-      // Pool: prefere visual; se tiver poucas, completa com byRaritySafe
-      let fullPool = visualSkinIds.length >= 3
-        ? [...new Set([...visualSkinIds, ...byRaritySafe])]
-        : (byRaritySafe.length > 0 ? byRaritySafe : visualSkinIds);
-
-      // último recurso: qualquer safe da raridade, senão qualquer safe
+      // Pool = união (variedade). byRaritySafe agora tem dezenas de comuns/raras antigas.
+      let fullPool = [...new Set([...byRaritySafe, ...visualSkinIds])];
       if (fullPool.length === 0) {
-        fullPool = byRaritySafe.length > 0 ? byRaritySafe : [...safeIds].filter(id => id !== 'SKIN1');
+        fullPool = [...safeIds].filter(id => !FREE_SKINS.includes(id));
       }
-      Console.log('Economy', `purchaseDrop rarity=${rarity} visual=${visualSkinIds.length} safeRarity=${byRaritySafe.length} pool=${fullPool.length}`);
+      Console.log('Economy', `purchaseDrop rarity=${rarity} visual=${visualSkinIds.length} safeRarity=${byRaritySafe.length} pool=${fullPool.length} maxSkinNum=${CLIENT_MAX_SKIN_NUM}`);
 
       const existingSkins = new Set(user.skins || []);
       const notOwned = fullPool.filter(id => !existingSkins.has(id));
@@ -3208,7 +3155,7 @@ class EconomyController {
       }
 
       const parsedAmount = parseInt(amount);
-      if (isNaN(parsedAmount)) {
+      if (isNaN(parsedAmount) || Math.abs(parsedAmount) > 1000) {
         return res.status(400).json({ error: 'INVALID_AMOUNT' });
       }
 
@@ -3264,8 +3211,9 @@ class FriendsController {
 
       const friend = await UserModel.findById(UserId);
       if (!friend) return res.status(404).json({ message: 'User not found' });
+      if (friend.stumbleId === user.stumbleId) return res.status(400).json({ message: 'Invalid user' });
 
-      if (user.friends.includes(friend.stumbleId)) {
+      if ((user.friends || []).includes(friend.stumbleId)) {
         return res.status(409).json({ message: 'Already friends' });
       }
 
@@ -3296,8 +3244,9 @@ class FriendsController {
 
       const toUser = await UserModel.findById(UserId);
       if (!toUser) return res.status(404).json({ message: 'User not found' });
+      if (toUser.stumbleId === user.stumbleId) return res.status(400).json({ message: 'Invalid user' });
 
-      if (user.sentFriendRequests.includes(toUser.stumbleId)) {
+      if ((user.sentFriendRequests || []).includes(toUser.stumbleId)) {
         return res.status(409).json({ message: 'Request already sent' });
       }
 
@@ -3329,7 +3278,7 @@ class FriendsController {
       const fromUser = await UserModel.findById(UserId);
       if (!fromUser) return res.status(404).json({ message: 'User not found' });
 
-      if (!user.receivedFriendRequests.includes(fromUser.stumbleId)) {
+      if (!(user.receivedFriendRequests || []).includes(fromUser.stumbleId)) {
         return res.status(404).json({ message: 'No friend request found' });
       }
 
@@ -3367,7 +3316,7 @@ class FriendsController {
       const fromUser = await UserModel.findById(UserId);
       if (!fromUser) return res.status(404).json({ message: 'User not found' });
 
-      if (!user.receivedFriendRequests.includes(fromUser.stumbleId)) {
+      if (!(user.receivedFriendRequests || []).includes(fromUser.stumbleId)) {
         return res.status(404).json({ message: 'No friend request found' });
       }
 
@@ -3399,7 +3348,7 @@ class FriendsController {
       const toUser = await UserModel.findById(UserId);
       if (!toUser) return res.status(404).json({ message: 'User not found' });
 
-      if (!user.sentFriendRequests.includes(toUser.stumbleId)) {
+      if (!(user.sentFriendRequests || []).includes(toUser.stumbleId)) {
         return res.status(404).json({ message: 'No friend request found' });
       }
 
@@ -3474,7 +3423,7 @@ class FriendsController {
       const friend = await UserModel.findById(UserId);
       if (!friend) return res.status(404).json({ message: 'User not found' });
 
-      if (!user.friends.includes(friend.stumbleId)) {
+      if (!(user.friends || []).includes(friend.stumbleId)) {
         return res.status(404).json({ message: 'Not friends' });
       }
 
@@ -3506,7 +3455,7 @@ class FriendsController {
       }
 
       const user = await database.collections.Users.findOne(
-        { username: { $regex: UserName, $options: 'i' } },
+        { username: { $regex: escapeRegex(UserName), $options: 'i' } },
         { projection: { userProfile: 1 } }
       );
 
@@ -3565,9 +3514,9 @@ class MissionsController {
       const { user } = req;
 
       const now = new Date();
-      const activeMission = SharedData.MissionObjectives.find(m =>
+      const activeMission = (SharedData.MissionObjectives || []).find(m =>
         new Date(m.StartDate) <= now && new Date(m.EndDate) >= now
-      ) || SharedData.MissionObjectives[0];
+      ) || (SharedData.MissionObjectives || [])[0];
 
       const missions = (SharedData.MissionObjectives || []).map(mission => ({
         missionId: mission.Id,
@@ -3582,7 +3531,7 @@ class MissionsController {
           currentPoints: 0,
           milestoneProgressions: (activeMission?.Milestones || []).map(milestone => ({
             milestoneId: milestone.MilestoneId,
-            claimed: false
+            claimed: (user.claimedMilestones || []).includes(`${activeMission.Id}:${milestone.MilestoneId}`)
           }))
         },
         missionsProgressionsUpdated: missions
@@ -3605,6 +3554,12 @@ class MissionsController {
       if (!mission) {
         return res.status(404).json({ message: 'Mission not found' });
       }
+
+      const claim = await database.collections.Users.updateOne(
+        { stumbleId: user.stumbleId, claimedMissions: { $ne: missionId } },
+        { $addToSet: { claimedMissions: missionId } }
+      );
+      if (!claim.modifiedCount) return res.status(400).json({ message: 'Already claimed' });
 
       const rewards = mission.Rewards || [];
       for (const reward of rewards) {
@@ -3639,6 +3594,13 @@ class MissionsController {
       if (!milestone) {
         return res.status(404).json({ message: 'Milestone not found' });
       }
+
+      const key = `${objectiveId}:${milestoneId}`;
+      const claim = await database.collections.Users.updateOne(
+        { stumbleId: user.stumbleId, claimedMilestones: { $ne: key } },
+        { $addToSet: { claimedMilestones: key } }
+      );
+      if (!claim.modifiedCount) return res.status(400).json({ message: 'Already claimed' });
 
       const rewards = milestone.Rewards || [];
       for (const reward of rewards) {
@@ -4078,6 +4040,11 @@ colourData: {
       });
 
       if (existingParty) {
+        // reentrando: devolve a entrada anterior pra não cobrar duas vezes
+        const before = existingParty.players.find(p => p.stumbleId === user.stumbleId);
+        if (tournament.entryCurrencyCost > 0 && before && before.result === undefined) {
+          await UserModel.addBalance(user.deviceId, tournament.entryCurrencyType, tournament.entryCurrencyCost);
+        }
         await database.collections.Parties.updateOne(
           { partyId: existingParty.partyId },
           { $pull: { players: { stumbleId: user.stumbleId } } }
@@ -4131,7 +4098,7 @@ colourData: {
 
       Console.log("FastArena", `User ${user.username} is joining tournament ${tournamentId} in party ${availableParty.partyId}`);
       const response = {
-        entryToken: tournamentId + Date.now().toString() + Math.floor(1000, 9999).toString(),
+        entryToken: tournamentId + Date.now().toString() + crypto.randomInt(1000, 10000).toString(),
         MatchmakerTag: availableParty.partyId,
         requestId: user.stumbleId
       };
@@ -4153,6 +4120,9 @@ colourData: {
         "players.stumbleId": user.stumbleId
       });
 
+      // só reembolsa quem realmente está na sala e ainda não jogou
+      const me = party?.players.find(p => p.stumbleId === user.stumbleId);
+      const canRefund = !!me && me.result === undefined;
       if (party) {
         await database.collections.Parties.updateOne(
           { partyId: party.partyId },
@@ -4162,7 +4132,7 @@ colourData: {
       }
 
       const tournament = TournamentXController.tournaments.find(t => t.id === tournamentId);
-      if (tournament && tournament.entryCurrencyCost > 0) {
+      if (canRefund && tournament && tournament.entryCurrencyCost > 0) {
         await UserModel.addBalance(user.deviceId, tournament.entryCurrencyType, tournament.entryCurrencyCost);
       }
       Console.log("FastArena", `User ${user.username} left tournament ${tournamentId}`);
@@ -4189,6 +4159,13 @@ colourData: {
         return res.status(400).json({ mensagem: "round invalido" });
       }
 
+      // cada entrada vale um resultado só (antes dava pra repetir e farmar gema)
+      const claimed = await database.collections.Parties.findOneAndUpdate(
+        { tournamentId: parseInt(TournamentId), players: { $elemMatch: { stumbleId: user.stumbleId, result: { $exists: false } } } },
+        { $set: { "players.$.result": roundResult, "players.$.finishedAt": new Date(), status: "finished" } }
+      );
+      if (!claimed) return res.status(409).json({ mensagem: "partida ja finalizada ou inexistente" });
+
       let gemsChange = 0;
       let crownsChange = 0;
       let pointsChange = 0;
@@ -4212,39 +4189,27 @@ colourData: {
         trophies: Math.max(0, currentTrophies + pointsChange)
       };
 
-      const updatedtournamentSeasons = {
-        xp: +1
-      }
-
       await UserModel.update(user.stumbleId, {
         crowns: Math.max(0, currentCrowns + crownsChange),
         skillRating: Math.max(0, currentSkill + pointsChange),
-        userProfile: updatedUserProfile,
-        "tournamentSeasons.0.xp": +1
+        userProfile: updatedUserProfile
       });
+
+      const xpInc = await database.collections.Users.updateOne(
+        { stumbleId: user.stumbleId, "tournamentSeasons.seasonId": 1 },
+        { $inc: { "tournamentSeasons.$.xp": 1 } }
+      );
+      if (!xpInc.matchedCount) {
+        await database.collections.Users.updateOne(
+          { stumbleId: user.stumbleId },
+          { $push: { tournamentSeasons: { seasonId: 1, xp: 1, claimedAwards: [] } } }
+        );
+      }
 
 
 
       if (gemsChange > 0) {
         await UserModel.addBalance(user.deviceId, "gems", gemsChange);
-      }
-
-      const party = await database.collections.Parties.findOne({
-        tournamentId: parseInt(TournamentId),
-        "players.stumbleId": user.stumbleId
-      });
-
-      if (party) {
-        await database.collections.Parties.updateOne(
-          { partyId: party.partyId, "players.stumbleId": user.stumbleId },
-          { 
-            $set: { 
-              "players.$.result": roundResult,
-              "players.$.finishedAt": new Date(),
-              status: "finished"
-            } 
-          }
-        );
       }
 
       const updatedUser = await UserModel.findByStumbleId(user.stumbleId);
@@ -4376,7 +4341,7 @@ static async getSeasonProgress(req, res) {
           typeInfo: currencyName
         };
         rewards.push(currencyReward);
-        await UserModel.addBalance(user.stumbleId, currencyName, award.amount);
+        await UserModel.addBalance(user.deviceId, currencyName, award.amount);
       } else if (award.type === "SKIN") {
         const skinId = award.awardJson.id;
         const wheelReward = {
@@ -4583,7 +4548,7 @@ class SocialController {
         crowns: friend.crowns || 0,
         experience: friend.experience || 0,
         hiddenRating: Math.floor((friend.skillRating || 0) / 10),
-        isOnline: true,
+        isOnline: !!friend.lastLogin && Date.now() - friend.lastLogin.getTime() < 300000,
         lastSeenDate: friend.lastLogin ? friend.lastLogin.toISOString() : new Date().toISOString(),
         skin: friend.equippedCosmetics?.skin || 'SKIN1',
         nativePlatformName: "android",
@@ -4876,7 +4841,7 @@ class TournamentController {
                     return res.status(400).json({ message: 'Not enough gems to join tournament' });
                 }
                 
-                await UserModel.removeBalance(user.stumbleId, 'gems', tournament.entryFee);
+                await UserModel.removeBalance(user.deviceId, 'gems', tournament.entryFee);
             }
 
             await database.collections.TournamentParticipants.insertOne({
@@ -5068,10 +5033,10 @@ class TournamentController {
 
             switch (reward.type) {
                 case 'crowns':
-                    await UserModel.addBalance(user.stumbleId, 'crowns', reward.amount);
+                    await UserModel.addBalance(user.deviceId, 'crowns', reward.amount);
                     break;
                 case 'gems':
-                    await UserModel.addBalance(user.stumbleId, 'gems', reward.amount);
+                    await UserModel.addBalance(user.deviceId, 'gems', reward.amount);
                     break;
                 case 'skins':
                     await UserModel.addSkin(user.stumbleId, reward.skinId);
@@ -5238,10 +5203,16 @@ class CheatController {
         reporterUsername: user.username,
         reportedStumbleId: reportedStumbleId || null,
         reportedUsername: reported?.username || null,
-        reason: reason.trim(),
+        reason: String(reason).trim(),
         timestamp: new Date(),
         reviewed: false
       };
+
+      // um jogador só conta uma vez contra o mesmo alvo
+      const repeated = reportedStumbleId && await database.collections.Anticheat.findOne({
+        reporterDeviceId: user.deviceId, reportedStumbleId
+      });
+      if (repeated) return res.status(200).json({ success: true, reportId: repeated.id });
 
       await database.collections.Anticheat.insertOne(cheatReport);
       Console.warn('AntiCheat', `Report de ${user.username} contra ${reported?.username || reportedStumbleId}: ${reason}`);
@@ -5288,9 +5259,10 @@ class CheatController {
 
     if (AntiCheat.shouldAutoBan(user.deviceId)) {
       await UserModel.update(user.stumbleId, { isBanned: true, banReason: reasons.join(' | ') });
+      const flagCount = AntiCheat.getFlagCount(user.deviceId);
       AntiCheat.clearFlags(user.deviceId);
       Console.warn('AntiCheat', `Auto-ban aplicado em ${user.username}`);
-      await CheatController._sendWebhook(user, reasons.join(' | '), AntiCheat.getFlagCount(user.deviceId));
+      await CheatController._sendWebhook(user, reasons.join(' | '), flagCount);
     }
   }
 
@@ -5406,7 +5378,7 @@ class InventoryController {
         user = await UserModel.findById(parseInt(identifier));
       } else {
         user = await database.getUserByQuery({ 
-          username: { $regex: new RegExp(`^${identifier}$`, 'i') } 
+          username: { $regex: new RegExp(`^${escapeRegex(identifier)}$`, 'i') } 
         });
       }
 
@@ -5471,7 +5443,7 @@ class InventoryController {
         user = await UserModel.findById(parseInt(identifier));
       } else {
         user = await database.getUserByQuery({ 
-          username: { $regex: new RegExp(`^${identifier}$`, 'i') } 
+          username: { $regex: new RegExp(`^${escapeRegex(identifier)}$`, 'i') } 
         });
       }
 
@@ -5526,7 +5498,7 @@ class InventoryController {
         user = await UserModel.findById(parseInt(identifier));
       } else {
         user = await database.getUserByQuery({ 
-          username: { $regex: new RegExp(`^${identifier}$`, 'i') } 
+          username: { $regex: new RegExp(`^${escapeRegex(identifier)}$`, 'i') } 
         });
       }
 
