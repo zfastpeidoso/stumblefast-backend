@@ -321,10 +321,12 @@ function mergeAllCosmetics(current, all) {
 const FREE_SKINS = ["SKIN1", "SKIN2"];
 
 // ===== EPIC WHEEL (roleta paga com FICHAS = moeda "dust") =====
+// Lista FIXA: 10 épicas + 5 lendárias + 4 especiais + 1 mítica = 20 fatias
 // Chances (somam 100%):
-//   4 skins especiais ......... 1% cada  (4%)
-//   1 skin mítica ............. 0,5%
-//   todas as skins épicas ..... 95,5% divididos igualmente entre elas
+//   4 especiais ...... 1,5% cada  (6%)
+//   1 mítica ......... 0,5%
+//   5 lendárias ...... 3% cada    (15%)
+//   10 épicas ........ 7,85% cada (78,5%)
 const EPIC_WHEEL_PRICE_FICHAS = 67;
 const EPIC_WHEEL_SPECIALS = [
   "SKIN212", // Capt. Goldheart
@@ -332,15 +334,13 @@ const EPIC_WHEEL_SPECIALS = [
   "SKIN213", // Inferno Dragon
   "SKIN215"  // Sei Taishogun
 ];
-const EPIC_WHEEL_SPECIAL_CHANCE = 1;
-const EPIC_WHEEL_MYTHIC = "SKIN587"; // Toxic Boxer (bloqueada nesta roleta)
-const EPIC_WHEEL_MYTHIC_CHANCE = 0;
-const EPIC_WHEEL_INCLUDE_HIDDEN = false; // Hidden costuma ser skin que o cliente ainda não tem → vira "Boxer Bone"
+const EPIC_WHEEL_SPECIAL_CHANCE = 1.5;
+const EPIC_WHEEL_MYTHIC = "SKIN587"; // Toxic Boxer
+const EPIC_WHEEL_MYTHIC_CHANCE = 0.5;
+const EPIC_WHEEL_LEGENDARY_CHANCE = 3;   // cada uma das 5
+const EPIC_WHEEL_EPIC_COUNT = 10;
+const EPIC_WHEEL_LEGENDARY_COUNT = 5;
 const EPIC_WHEEL_DUPLICATE_FICHAS = 20;  // reembolso em fichas se cair skin repetida
-
-// Quantas fatias a roda tem (4 especiais + o resto de épicas).
-// 0 = todas as épicas que o cliente da versão atual conhece. 32 = tamanho das roletas oficiais.
-const EPIC_WHEEL_MAX_SLICES = 32;
 
 // O jogo (cliente) só conhece skins até a versão dele (SharedData.Versions.Max, hoje 0.64).
 // Skin mais nova que isso aparece como "Boxer Bone" na roleta, então fica fora.
@@ -358,60 +358,107 @@ function skinVersionLte(v, max) {
 const CLIENT_MAX_VERSION = (SharedData.Versions && SharedData.Versions.Max) || "0.64";
 
 function skinClientVersion(skin) {
-  // Campos comuns em shared de skins: Version / MinVersion / ClientVersion / AddedVersion
   return skin.Version || skin.MinVersion || skin.ClientVersion || skin.AddedVersion || "0";
+}
+
+// Skins que o CLIENTE realmente conhece (evita "Boxer Bone").
+// NÃO usa o catálogo inteiro de Skins_v4 — shared costuma ter skins mais novas que o APK.
+// Só entra o que já aparece em roleta/loja/visual do próprio shared (o cliente desenha essas).
+function getClientSafeSkinIds() {
+  const safe = new Set(FREE_SKINS);
+  const add = (id) => {
+    if (typeof id === "string" && id.startsWith("SKIN") && id !== "SKIN1") safe.add(id);
+  };
+
+  for (const g of (SharedData.ShopDef?.Gachas || [])) {
+    for (const id of (g.RotationItemList || [])) add(id);
+    for (const id of (g.SpinVisualDropsList || [])) add(id);
+    if (g.SkinReferenceID) add(g.SkinReferenceID);
+  }
+  for (const w of (SharedData.LuckySpinWheels || [])) {
+    for (const id of (w.SpinVisualDropsList || [])) add(id);
+  }
+  for (const item of (SharedData.PurchasableItems || [])) {
+    // ignora nossa custom_epic_wheel no safe-set base (ela já se auto-filtra)
+    if (item && item.Name === "custom_epic_wheel") continue;
+    for (const r of (item.rewards || item.Rewards || [])) {
+      const t = String(r.type || r.Type || "").toUpperCase();
+      if (t === "SKIN" || t === "COSMETIC") add(r.typeInfo || r.TypeInfo || r.CosmeticId);
+    }
+  }
+  // especiais da epic wheel (cliente já mostra esses na loja)
+  for (const id of EPIC_WHEEL_SPECIALS) add(id);
+  return safe;
+}
+
+function pickSkinsByRarity(rarity, limit, reserved) {
+  const safe = getClientSafeSkinIds();
+  return [...new Set((SharedData.Skins_v4 || [])
+    .filter(x => x && x.SkinID
+      && String(x.Rarity).toUpperCase() === String(rarity).toUpperCase()
+      && !reserved.has(x.SkinID)
+      && !x.Hidden
+      && safe.has(x.SkinID)
+      && skinVersionLte(skinClientVersion(x), CLIENT_MAX_VERSION))
+    .map(x => x.SkinID))]
+    .slice(0, limit);
 }
 
 function buildEpicWheelRewards() {
   const reserved = new Set([...EPIC_WHEEL_SPECIALS, EPIC_WHEEL_MYTHIC, ...FREE_SKINS]);
-  let epics = [...new Set((SharedData.Skins_v4 || [])
-    .filter(x => x && x.SkinID && x.SkinID !== "SKIN1"
-      && String(x.Rarity).toUpperCase() === "EPIC"
-      && !reserved.has(x.SkinID)
-      && (EPIC_WHEEL_INCLUDE_HIDDEN || !x.Hidden)
-      // evita "Boxer Bone": só entra skin que o cliente da versão atual conhece
-      && skinVersionLte(skinClientVersion(x), CLIENT_MAX_VERSION))
-    .map(x => x.SkinID))];
-  const fixed = EPIC_WHEEL_SPECIALS.length; // especiais já entram separado; mítica está com chance 0
-  if (EPIC_WHEEL_MAX_SLICES > fixed && epics.length > EPIC_WHEEL_MAX_SLICES - fixed) {
-    const want = EPIC_WHEEL_MAX_SLICES - fixed;
-    const step = epics.length / want;
-    epics = Array.from({ length: want }, (_, i) => epics[Math.floor(i * step)]);
-  }
-  const epicTotal = 100 - EPIC_WHEEL_SPECIALS.length * EPIC_WHEEL_SPECIAL_CHANCE - EPIC_WHEEL_MYTHIC_CHANCE;
+  const epics = pickSkinsByRarity("EPIC", EPIC_WHEEL_EPIC_COUNT, reserved);
+  const legendaries = pickSkinsByRarity("LEGENDARY", EPIC_WHEEL_LEGENDARY_COUNT, reserved);
+
+  const used =
+    EPIC_WHEEL_SPECIALS.length * EPIC_WHEEL_SPECIAL_CHANCE +
+    EPIC_WHEEL_MYTHIC_CHANCE +
+    legendaries.length * EPIC_WHEEL_LEGENDARY_CHANCE;
+  const epicTotal = Math.max(0, 100 - used);
   const epicEach = epics.length ? epicTotal / epics.length : 0;
+
   const mk = (id, chance) => ({ min: 1, type: "SKIN", typeInfo: id, chance });
-  return [
+  const rewards = [
     ...EPIC_WHEEL_SPECIALS.map(id => mk(id, EPIC_WHEEL_SPECIAL_CHANCE)),
+    mk(EPIC_WHEEL_MYTHIC, EPIC_WHEEL_MYTHIC_CHANCE),
+    ...legendaries.map(id => mk(id, EPIC_WHEEL_LEGENDARY_CHANCE)),
     ...epics.map(id => mk(id, epicEach))
   ];
+  console.log(`[EpicWheel] build: specials=${EPIC_WHEEL_SPECIALS.length} mythic=1 legs=${legendaries.length} epics=${epics.length} total=${rewards.length}`);
+  return rewards;
 }
 
-// Cria a "Epic Wheel" copiando o jeito da Legendary Wheel (custom_legendary_wheel):
-//   1) um item em PurchasableItems (Source "gacha") com preço e prêmios
-//   2) uma vitrine em ShopDef.Gachas para aparecer na loja
-// O jogo recebe isso em /user/config e compra em /economy/purchasegasha (purchaseGasha).
+// Cria a "Epic Wheel" do zero (remove qualquer versão antiga e recria):
+//   1) item em PurchasableItems (Source "gacha") com preço e prêmios
+//   2) vitrine em ShopDef.Gachas — RotationItemList = todas as skins da roleta (animação)
 (function applyEpicWheel() {
   const ID = "custom_epic_wheel";
   const rewards = buildEpicWheelRewards();
+  if (!rewards.length) {
+    console.error("[EpicWheel] nenhum prêmio gerado — roleta NÃO foi registrada");
+    return;
+  }
 
   const items = SharedData.PurchasableItems || (SharedData.PurchasableItems = []);
-  const oldItem = items.findIndex(i => i && i.Name === ID);
-  if (oldItem >= 0) items.splice(oldItem, 1);
+  // remove qualquer item antigo da epic wheel
+  for (let i = items.length - 1; i >= 0; i--) {
+    if (items[i] && (items[i].Name === ID || items[i].Name === "EpicSpinWheel")) items.splice(i, 1);
+  }
   items.push({
     Name: ID,
     Source: "gacha",
     analyticsPrices: [],
-    prices: [{ currency: "dust", amount: EPIC_WHEEL_PRICE_FICHAS }], // fichas
+    prices: [{ currency: "dust", amount: EPIC_WHEEL_PRICE_FICHAS }],
     rewards
   });
 
   const shop = SharedData.ShopDef || (SharedData.ShopDef = {});
   const gachas = shop.Gachas || (shop.Gachas = []);
-  const oldShop = gachas.findIndex(g => g && g.Id === ID);
-  if (oldShop >= 0) gachas.splice(oldShop, 1);
+  for (let i = gachas.length - 1; i >= 0; i--) {
+    if (gachas[i] && (gachas[i].Id === ID || gachas[i].PurchasableItem === ID)) gachas.splice(i, 1);
+  }
   const base = gachas.find(g => g && g.Id === "custom_legendary_wheel") || {};
-  const featured = [...new Set(rewards.slice(0, 32).map(r => r.typeInfo))].filter(id => id !== "SKIN1"); // vitrine mostra até 32 skins únicas, sem SKIN1
+  // TODAS as skins da roleta na vitrine — cliente precisa delas pra animar
+  const featured = rewards.map(r => r.typeInfo).filter(id => id && id !== "SKIN1");
   gachas.push({
     ...base,
     Id: ID,
@@ -419,15 +466,15 @@ function buildEpicWheelRewards() {
     StartDateTime: "2024-01-01T00:00:00Z",
     EndDateTime: "2099-12-31T23:59:59Z",
     Popup: false,
-    BackgroundImage: "charBG_epic", // fundo roxo (o mesmo das roletas épicas oficiais)
-    Header: "EPIC_WHEEL_NAME",       // chave de tradução oficial = "Epic Wheel"
-    Description: "Skins épicas e 4 especiais. Custa 67 Fichas!",
-    SkinReferenceID: EPIC_WHEEL_SPECIALS[0], // personagem de capa sem Boxer Bone ou Toxic Boxer
+    BackgroundImage: "charBG_epic",
+    Header: "EPIC_WHEEL_NAME",
+    Description: "10 épicas, 5 lendárias, 4 especiais e 1 mítica. Custa 67 Fichas!",
+    SkinReferenceID: EPIC_WHEEL_SPECIALS[0],
     RotationItemList: featured,
     Category: "SKINS",
     Priority: (Number(base.Priority) || 13) - 1
   });
-  console.log(`[EpicWheel] ${rewards.length} prêmios, ${EPIC_WHEEL_PRICE_FICHAS} fichas`);
+  console.log(`[EpicWheel] registrada: ${rewards.length} fatias, ${EPIC_WHEEL_PRICE_FICHAS} fichas, featured=${featured.length}`);
 })();
 
 // ===== EMOTES ESPECIAIS BLOQUEADOS (raridade SPECIAL; animações/danças continuam liberadas) =====
@@ -2239,8 +2286,14 @@ class EconomyController {
       const wheel = (SharedData.PurchasableItems || []).find(p =>
         String(p?.Source || '').toLowerCase() === 'gacha' && String(p?.Name) === String(wheelName));
       const SUPPORTED_TYPES = new Set(['SKIN', 'EMOTE', 'CURRENCY', 'FOOTSTEPS', 'ANIMATION']);
-      const pool = (wheel?.rewards || []).filter(r =>
-        r && r.typeInfo && SUPPORTED_TYPES.has(String(r.type).toUpperCase()) && Number(r.chance) > 0);
+      const safeSkinIds = getClientSafeSkinIds();
+      // custom_epic_wheel já monta lista segura; nas outras, corta SKIN desconhecida (Boxer Bone)
+      const isCustomEpic = String(wheelName) === 'custom_epic_wheel';
+      const pool = (wheel?.rewards || []).filter(r => {
+        if (!r || !r.typeInfo || !SUPPORTED_TYPES.has(String(r.type).toUpperCase()) || !(Number(r.chance) > 0)) return false;
+        if (String(r.type).toUpperCase() === 'SKIN' && !isCustomEpic && !safeSkinIds.has(r.typeInfo)) return false;
+        return true;
+      });
       if (!wheel || pool.length === 0) {
         Console.warn('Economy', `purchaseGasha wheel not found or empty: itemId=${itemId}`);
         return res.status(404).json({ error: 'WHEEL_NOT_FOUND' });
@@ -2331,6 +2384,7 @@ class EconomyController {
           DuplicateCurrency: duplicateCurrency,
           DuplicateCurrencyAmount: duplicateCurrencyAmount,
           NestedRewards: [],
+          SourceType: 'GACHA',
           Type: type,
           TypeInfo: typeInfo
         });
@@ -2347,7 +2401,7 @@ class EconomyController {
       for (const id of footstepsToAdd) await database.addToUserArray({ stumbleId: user.stumbleId }, 'footsteps', id);
       for (const id of animationsToAdd) await database.addToUserArray({ stumbleId: user.stumbleId }, 'animations', id);
 
-      // Fila Rewards = só os prêmios deste giro (1 update, sem corrida no multi-giro)
+      // Fila Rewards = só os prêmios deste giro (1 update) — cliente anima com isso
       await database.collections.Users.updateOne(
         { stumbleId: user.stumbleId },
         { $set: { Rewards: rewardDocs } }
@@ -2443,16 +2497,19 @@ class EconomyController {
         'TransferAppleIdAuthorization'
       ];
 
-      const response = {
+      // Garante Rewards do giro atual no payload (cliente usa isso pra animar a roleta)
+      userPayload.Rewards = rewardDocs;
+
+      Console.log('Economy', `purchaseGasha done: user=${user.stumbleId} wheel=${wheelName} rewardsCount=${rewardDocs.length}`);
+      // Cliente da roleta lê User.Rewards E, em algumas builds, Rewards no root
+      return res.status(200).json({
+        User: userPayload,
+        Rewards: rewardDocs,
         FeatureFlags: featureFlagsWorking,
         PhotonJwt: "",
         TermsOfServiceAccepted: true,
-        Timestamp: new Date().toISOString(),
-        User: userPayload
-      };
-
-      Console.log('Economy', `purchaseGasha done: user=${user.stumbleId} wheel=${wheelName} rewardsCount=${rewards.length} responseRewards=${JSON.stringify(updatedUser.Rewards || [])}`);
-      return res.status(200).json({ User: userPayload });
+        Timestamp: new Date().toISOString()
+      });
     } catch (err) {
       Console.error('Economy', 'Gasha error:', err);
       res.status(500).json({ error: 'INTERNAL_SERVER_ERROR' });
@@ -2469,19 +2526,21 @@ class EconomyController {
 
       await UserModel.removeBalance(user.deviceId, 'gems', 50);
 
-      // Só skins que o cliente conhece (sem Boxer Bone) e não Hidden
+      // Só skins que o cliente conhece (listas oficiais — evita Boxer Bone)
+      const safeIds = getClientSafeSkinIds();
       const knownSkins = (SharedData.Skins_v4 || []).filter(s =>
-        s && s.SkinID && s.SkinID !== 'SKIN1' && !s.Hidden
-        && skinVersionLte(skinClientVersion(s), CLIENT_MAX_VERSION)
+        s && s.SkinID && s.SkinID !== 'SKIN1' && !s.Hidden && safeIds.has(s.SkinID)
       );
-      if (knownSkins.length === 0) return res.status(500).json({ error: 'NO_SKINS_AVAILABLE' });
+      const poolIds = knownSkins.length > 0
+        ? knownSkins.map(s => s.SkinID)
+        : [...safeIds].filter(id => id !== 'SKIN1');
+      if (poolIds.length === 0) return res.status(500).json({ error: 'NO_SKINS_AVAILABLE' });
 
-      // Prioriza skins que o jogador ainda não tem; se já tiver todas, sorteia qualquer
+      // Prioriza skins que o jogador ainda não tem
       const hadSkins = new Set(user.skins || []);
-      const notOwned = knownSkins.filter(s => !hadSkins.has(s.SkinID));
-      const pool = notOwned.length > 0 ? notOwned : knownSkins;
-      const selectedSkin = pool[Math.floor(Math.random() * pool.length)];
-      const skinId = selectedSkin.SkinID;
+      const notOwned = poolIds.filter(id => !hadSkins.has(id));
+      const pool = notOwned.length > 0 ? notOwned : poolIds;
+      const skinId = pool[Math.floor(Math.random() * pool.length)];
 
       let duplicateCurrency = null;
       let duplicateCurrencyAmount = 0;
@@ -2587,8 +2646,9 @@ class EconomyController {
         User: userPayload
       };
 
+      userPayload.Rewards = [rewardEntry];
       Console.log('Economy', `purchaseLuckySpin done: user=${user.stumbleId} skin=${skinId}`);
-      return res.status(200).json({ User: userPayload });
+      return res.status(200).json({ User: userPayload, Rewards: [rewardEntry] });
     } catch (err) {
       Console.error('Economy', 'LuckySpin error:', err);
       res.status(500).json({ error: 'INTERNAL_SERVER_ERROR' });
@@ -2732,30 +2792,46 @@ class EconomyController {
 
       const now = new Date();
 
-      // Roleta sortuda: sorteia skin que o cliente conhece (não só 10 gemas fixas)
-      const knownSkins = (SharedData.Skins_v4 || []).filter(s =>
-        s && s.SkinID && s.SkinID !== 'SKIN1' && !s.Hidden
-        && skinVersionLte(skinClientVersion(s), CLIENT_MAX_VERSION)
-      );
-
-      // Pesos por raridade (comum sai mais, mítica quase nunca)
-      const rarityWeight = { COMMON: 45, RARE: 30, EPIC: 18, LEGENDARY: 6, MYTHIC: 1 };
-      const weighted = [];
-      for (const s of knownSkins) {
-        const w = rarityWeight[String(s.Rarity || 'COMMON').toUpperCase()] || 20;
-        for (let i = 0; i < w; i++) weighted.push(s);
+      // Pool da sortuda: prefere SpinVisualDropsList (cliente anima só o que está na lista)
+      const skinById = new Map((SharedData.Skins_v4 || []).map(s => [s.SkinID, s]));
+      let visualIds = [];
+      const luckyWheels = SharedData.LuckySpinWheels || [];
+      for (const w of luckyWheels) {
+        const list = w && w.SpinVisualDropsList;
+        if (Array.isArray(list)) {
+          for (const x of list) {
+            if (typeof x === 'string' && x.startsWith('SKIN')) visualIds.push(x);
+          }
+        }
       }
-      const pool = weighted.length > 0 ? weighted : knownSkins;
-      if (pool.length === 0) return res.status(500).json({ error: 'NO_SKINS_AVAILABLE' });
+      // também procura em ShopDef.Gachas de sortuda / default
+      for (const g of (SharedData.ShopDef?.Gachas || [])) {
+        const list = g && (g.RotationItemList || g.SpinVisualDropsList);
+        if (Array.isArray(list) && /lucky|sortuda|free.?spin|default/i.test(String(g.Id || g.Header || ''))) {
+          for (const x of list) {
+            if (typeof x === 'string' && x.startsWith('SKIN')) visualIds.push(x);
+          }
+        }
+      }
+      visualIds = [...new Set(visualIds)].filter(id => {
+        const s = skinById.get(id);
+        return s && !s.Hidden && skinVersionLte(skinClientVersion(s), CLIENT_MAX_VERSION);
+      });
+
+      // fallback: skins conhecidas do cliente
+      let poolIds = visualIds;
+      if (poolIds.length < 3) {
+        poolIds = (SharedData.Skins_v4 || [])
+          .filter(s => s && s.SkinID && s.SkinID !== 'SKIN1' && !s.Hidden
+            && skinVersionLte(skinClientVersion(s), CLIENT_MAX_VERSION))
+          .map(s => s.SkinID);
+      }
+      if (poolIds.length === 0) return res.status(500).json({ error: 'NO_SKINS_AVAILABLE' });
 
       const hadSkins = new Set(user.skins || []);
-      // tenta achar uma que o player ainda não tem (até 12 tentativas)
-      let selected = pool[Math.floor(Math.random() * pool.length)];
-      for (let t = 0; t < 12; t++) {
-        const cand = pool[Math.floor(Math.random() * pool.length)];
-        if (!hadSkins.has(cand.SkinID)) { selected = cand; break; }
-      }
-      const skinId = selected.SkinID;
+      const notOwned = poolIds.filter(id => !hadSkins.has(id));
+      const pickFrom = notOwned.length > 0 ? notOwned : poolIds;
+      const skinId = pickFrom[Math.floor(Math.random() * pickFrom.length)];
 
       let duplicateCurrency = null;
       let duplicateCurrencyAmount = 0;
@@ -2772,6 +2848,7 @@ class EconomyController {
         DuplicateCurrency: duplicateCurrency,
         DuplicateCurrencyAmount: duplicateCurrencyAmount,
         NestedRewards: [],
+        SourceType: 'LUCKY_SPIN',
         Type: 'SKIN',
         TypeInfo: skinId
       };
@@ -2853,8 +2930,9 @@ class EconomyController {
         Version: updatedUser.version || '0'
       };
 
+      userPayload.Rewards = [rewardEntry];
       Console.log('Economy', `purchaseLuckySpinWheel done: user=${user.stumbleId} skin=${skinId}`);
-      return res.status(200).json({ User: userPayload });
+      return res.status(200).json({ User: userPayload, Rewards: [rewardEntry] });
     } catch (err) {
       Console.error('Economy', 'LuckySpinWheel error:', err);
       res.status(500).json({ error: 'INTERNAL_SERVER_ERROR' });
@@ -2872,14 +2950,11 @@ class EconomyController {
       const rarity = String(itemId || '').toUpperCase();
       const totalCount = Math.max(1, parseInt(count || '1', 10) || 1);
 
-      // Só skins que o cliente conhece (sem Boxer Bone) da raridade pedida
+      // Pool SEGURO: só skins que o cliente conhece (listas oficiais da loja/roleta).
+      // Pegar "todas as COMMON do Skins_v4" gera Boxer Bone — o APK não tem o asset.
       const allSkins = Array.isArray(SharedData.Skins_v4) ? SharedData.Skins_v4 : [];
-      const byRarity = allSkins.filter(s =>
-        s && s.SkinID && String(s.Rarity).toUpperCase() === rarity
-        && !s.Hidden
-        && skinVersionLte(skinClientVersion(s), CLIENT_MAX_VERSION)
-      );
-      const byRarityIds = byRarity.map(s => s.SkinID);
+      const skinById = new Map(allSkins.map(s => [s.SkinID, s]));
+      const safeIds = getClientSafeSkinIds();
 
       function findMobileLuckySpinOffer(shared) {
         if (Array.isArray(shared.LuckySpinWheels)) {
@@ -2912,28 +2987,36 @@ class EconomyController {
       }
 
       const spinOffer = findMobileLuckySpinOffer(SharedData);
-      const skinById = new Map(allSkins.map(s => [s.SkinID, s]));
       const visualSkinIdsRaw = spinOffer
         ? (spinOffer.SpinVisualDropsList || []).filter(x => typeof x === 'string' && x.startsWith('SKIN'))
         : [];
-      // visual list filtrada pela raridade E pela versão do cliente
+
+      // 1) visual da roleta, da raridade pedida, e que o cliente conhece
       let visualSkinIds = visualSkinIdsRaw.filter(id => {
+        if (!safeIds.has(id)) return false;
         const s = skinById.get(id);
         if (!s) return false;
         if ((s.Rarity || '').toUpperCase() !== rarity) return false;
         if (s.Hidden) return false;
-        return skinVersionLte(skinClientVersion(s), CLIENT_MAX_VERSION);
+        return true;
       });
-      // Pool principal: se a lista visual for pobre (< 5), usa TODAS as skins da raridade
-      // (antes ficava preso nas mesmas 1–2 skins da SpinVisualDropsList)
-      let fullPool = byRarityIds.length > 0 ? byRarityIds : visualSkinIds;
-      if (visualSkinIds.length >= 5) {
-        fullPool = [...new Set([...visualSkinIds, ...byRarityIds])];
-      }
+
+      // 2) todas as skins SEGURAS da raridade (listas da loja/roleta, não o catálogo inteiro)
+      const byRaritySafe = [...safeIds].filter(id => {
+        const s = skinById.get(id);
+        return s && !s.Hidden && String(s.Rarity || '').toUpperCase() === rarity;
+      });
+
+      // Pool: prefere visual; se tiver poucas, completa com byRaritySafe
+      let fullPool = visualSkinIds.length >= 3
+        ? [...new Set([...visualSkinIds, ...byRaritySafe])]
+        : (byRaritySafe.length > 0 ? byRaritySafe : visualSkinIds);
+
+      // último recurso: qualquer safe da raridade, senão qualquer safe
       if (fullPool.length === 0) {
-        fullPool = byRarityIds.length > 0 ? byRarityIds : visualSkinIdsRaw.filter(id => skinById.has(id));
+        fullPool = byRaritySafe.length > 0 ? byRaritySafe : [...safeIds].filter(id => id !== 'SKIN1');
       }
-      Console.log('Economy', `purchaseDrop rarity=${rarity} visual=${visualSkinIds.length} byRarity=${byRarityIds.length} pool=${fullPool.length}`);
+      Console.log('Economy', `purchaseDrop rarity=${rarity} visual=${visualSkinIds.length} safeRarity=${byRaritySafe.length} pool=${fullPool.length}`);
 
       const existingSkins = new Set(user.skins || []);
       const notOwned = fullPool.filter(id => !existingSkins.has(id));
@@ -2966,12 +3049,13 @@ class EconomyController {
           skinsToAdd.push(skinId);
           hadSkins.add(skinId);
         }
-        // Sempre devolve SKIN com TypeInfo = id real (cliente anima a skin certa)
+        // Type SKIN + TypeInfo real → cliente anima a fatia correspondente
         rewardDocs.push({
           Amount: 1,
           DuplicateCurrency: duplicateCurrency,
           DuplicateCurrencyAmount: duplicateCurrencyAmount,
           NestedRewards: [],
+          SourceType: 'GACHA',
           Type: 'SKIN',
           TypeInfo: skinId
         });
@@ -3077,12 +3161,14 @@ class EconomyController {
         'TransferAppleIdAuthorization'
       ];
 
+      userPayload.Rewards = rewardDocs;
       const response = {
         FeatureFlags: featureFlagsWorking,
         PhotonJwt: photonJwt,
         TermsOfServiceAccepted: true,
         Timestamp: new Date().toISOString(),
-        User: userPayload
+        User: userPayload,
+        Rewards: rewardDocs
       };
 
       Console.log('Economy', `purchaseDrop done: user=${user.stumbleId} picks=${picks.length}`);
@@ -3093,7 +3179,7 @@ class EconomyController {
         res.set('Content-Type', 'application/json');
         return res.status(200).send(buf);
       }
-      return res.status(200).json({ User: userPayload });
+      return res.status(200).json(response);
     } catch (err) {
       Console.error('Economy', 'PurchaseDrop error:', err);
       res.status(500).json({ error: 'INTERNAL_SERVER_ERROR' });
