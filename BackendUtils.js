@@ -574,13 +574,18 @@ class UserModel {
   const userId = Math.floor(Math.random() * 9999);
   // Nome padrão: faster_player (branco) + # e 3 números aleatórios (000 a 999)
   const randomTag = String(Math.floor(Math.random() * 1000)).padStart(3, "0");
-  const username = `<color=white>faster_player#${randomTag}`;
+  // O nome é único no banco: se o sorteado já existir, sorteia outro (senão o login falha)
+  let username = `<color=white>faster_player#${randomTag}`;
+  for (let i = 0; i < 30 && await database.getUserByQuery({ username }); i++) {
+    const n = i < 15 ? String(Math.floor(Math.random() * 1000)).padStart(3, "0") : String(Math.floor(Math.random() * 1e8));
+    username = `<color=white>faster_player#${n}`;
+  }
   
   let ipCountry = 'US';
   let ipRegion = 'NA';
   
   try {
-    const response = await axios.get(`https://ipapi.co/${ip}/json/`);
+    const response = await axios.get(`https://ipapi.co/${ip}/json/`, { timeout: 3000 });
     if (response.data && response.data.country_code) {
       ipCountry = response.data.country_code;
       ipRegion = response.data.continent_code || 'NA';
@@ -4648,7 +4653,7 @@ class TournamentController {
             }
 
             const tournament = {
-                id: uuidv4(),
+                id: crypto.randomUUID(),
                 name,
                 description: description || "",
                 startTime: new Date(startTime),
@@ -4761,7 +4766,7 @@ class TournamentController {
             }
 
             await database.collections.TournamentParticipants.insertOne({
-                id: uuidv4(),
+                id: crypto.randomUUID(),
                 tournamentId,
                 userId: user.id,
                 username: user.username,
