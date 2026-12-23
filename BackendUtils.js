@@ -1371,7 +1371,7 @@ static async login(req, res) {
         Animations_v2: SharedData.Animations_v2 || [],
         AdSettings: SharedData.AdSettings || {},
         AnalyticsSettings: SharedData.AnalyticsSettings || {},
-        BackendUrl: SharedData.BackendUrl || "",
+        BackendUrl: SharedData.BackendUrl || "https://stumblefast-backend-new.onrender.com",
         BattlePass: SharedData.BattlePass || {},
         ActionEmotes: SharedData.ActionEmotes || {},
         RankedPlaySettings: SharedData.RankedPlaySettings || {}

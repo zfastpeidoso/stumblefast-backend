@@ -2481,7 +2481,7 @@
       "RequiredShards": 0
     }
   ],
-  "BackendUrl": "https://sgflow-baconend.onrender.com",
+  "BackendUrl": "https://stumblefast-backend-new.onrender.com",
   "BattlePass": {
     "PremiumCost": 1200,
     "TierCost": 30,
@@ -22856,6 +22856,17 @@
     }
   },
   "Emotes_v2": [
+    {
+      "ID": "emote_cry",
+      "Hidden": false,
+      "NoGacha": true,
+      "FriendlyName": "Cry",
+      "Rarity": "COMMON",
+      "InternalID": 2,
+      "Tier": 1,
+      "RequiredShards": 0,
+      "IsTaunt": false
+    },
     {
       "ID": "emote_angry",
       "Hidden": false,
@@ -256158,7 +256169,7 @@
     "LUCKY_SPIN_DAILY_RESET_OCCURRED": true,
     "GLOBAL_LTC_EVENT_GIZMO_RESET_OCCURRED": true
   },
-  "_SharedVersion": 14384,
+  "_SharedVersion": 14387,
   "PhotonSettings": {
     "ClientDisconnectTimeoutMillis": 24000,
     "ClientSentCountAllowance": 7,
