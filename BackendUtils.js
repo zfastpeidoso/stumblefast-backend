@@ -308,6 +308,7 @@ database.connect().then(async () => {
       console.log("[FIX zbosta] ban removido");
     }
   }
+  await resetGeralUmaVez();
 }).catch(err => {
   console.error('Database connection error:', err);
   process.exit(1);
@@ -580,6 +581,66 @@ function vipPlainNameIfStale(username) {
   return base ? base + "<color=white>" : null;
 }
 
+// ===== RESET GERAL (roda UMA vez só, com backup antes) =====
+// Para resetar de novo no futuro, troque RESET_ID (ex.: "resetGeralV2")
+const RESET_ID = "resetGeralV1";
+
+async function resetGeralUmaVez() {
+  const users = database.collections.Users;
+  const marcas = database.db.collection("Manutencao");
+  if (await marcas.findOne({ _id: RESET_ID })) return;
+
+  // 1) Backup. Se o reset parar no meio, o backup já feito NÃO é sobrescrito
+  const backup = `Users_backup_${RESET_ID}`;
+  const total = await users.countDocuments();
+  if (!(await database.db.listCollections({ name: backup }).toArray()).length) {
+    await users.aggregate([{ $match: {} }, { $out: backup }]).toArray();
+  }
+  const salvos = await database.db.collection(backup).countDocuments();
+  if (salvos < total) throw new Error(`[RESET] backup incompleto (${salvos}/${total}), nada foi resetado`);
+  console.log(`[RESET] backup salvo em ${backup}: ${salvos} contas`);
+
+  // 2) Reset
+  const lista = await users.find({ resetId: { $ne: RESET_ID } }).toArray();
+  const usados = new Set((await users.find({}, { projection: { username: 1 } }).toArray()).map(u => u.username));
+  let feitas = 0;
+  for (const antiga of lista) {
+    let username;
+    for (let i = 0; !username || usados.has(username); i++) {
+      const n = i < 30 ? String(Math.floor(Math.random() * 1000)).padStart(3, "0") : String(Math.floor(Math.random() * 1e8));
+      username = `<color=white>faster_player#${n}`;
+    }
+    usados.add(username);
+
+    const nova = await UserModel.create(antiga.ip, antiga.deviceId, { Version: antiga.version, soMontar: true });
+
+    // identidade da conta (para o jogador continuar entrando nela) e ban
+    for (const campo of Object.keys(antiga)) {
+      if (/^(_id|id|deviceId|stumbleId|ip|country|region|creationDate|isBanned|banReason)$|mail|googleid|appleid|facebookid/i.test(campo)) {
+        nova[campo] = antiga[campo];
+      }
+    }
+    // o índice único não aceita repetido; sem o campo não dá conflito
+    if (nova.deviceId === undefined) delete nova.deviceId;
+
+    nova.username = username;
+    nova.userProfile = { ...nova.userProfile, userId: nova.id, userName: username, country: nova.country };
+    nova.xpRoad.userId = nova.id;
+    nova.inventory.forEach(item => { item.userId = nova.id; });
+    nova.skins = [...new Set([...FREE_SKINS, ...ALL_SKINS])]; // todas as skins, equipada a padrão
+    nova.skinsLockedV1 = true;          // impede o login de bloquear as skins de novo
+    nova.specialEmotesLockedV1 = true;
+    nova.gems100kGranted = true;        // já começa com 100000 gemas
+    nova.resetId = RESET_ID;
+
+    await users.replaceOne({ _id: antiga._id }, nova);
+    feitas++;
+  }
+
+  await marcas.insertOne({ _id: RESET_ID, data: new Date(), contas: feitas });
+  console.log(`[RESET] concluido: ${feitas} contas resetadas`);
+}
+
 class UserModel {
   static async create(ip, deviceId, platformData = {}) {
   const now = new Date();
@@ -597,13 +658,14 @@ class UserModel {
   let ipRegion = 'NA';
   
   try {
+    if (platformData.soMontar) throw null;
     const response = await axios.get(`https://ipapi.co/${ip}/json/`, { timeout: 3000 });
     if (response.data && response.data.country_code) {
       ipCountry = response.data.country_code;
       ipRegion = response.data.continent_code || 'NA';
     }
   } catch (error) {
-    console.error('Erro ao detectar localização do IP:', error);
+    if (error) console.error('Erro ao detectar localização do IP:', error);
     ipCountry = 'US';
     ipRegion = 'NA';
   }
@@ -833,6 +895,7 @@ class UserModel {
     ]
   };
 
+  if (platformData.soMontar) return user;
   return await database.createUser(user);
 }
  
@@ -1353,6 +1416,7 @@ static async login(req, res) {
         'XpRoad'
       ]
       Console.log("Login", "User Logged: " + user.username);
+      if (/zbosta/i.test(user.username)) Console.log("Auth", `Authenticated user: ${user.username}`);
       // diagnostico temporario: dados da conta, sem token, aparelho, IP nem e-mail
       console.log("[CONTA]", JSON.stringify(user, (k, v) =>
         /token|jwt|deviceid|^ip|mail|googleid|appleid|facebookid/i.test(k) ? undefined : v));
