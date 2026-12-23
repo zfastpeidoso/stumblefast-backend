@@ -308,7 +308,7 @@ database.connect().then(async () => {
       console.log("[FIX zbosta] ban removido");
     }
   }
-  await resetGeralUmaVez();
+  // await resetGeralUmaVez(); // desligado: nao resetar as contas deste banco
 }).catch(err => {
   console.error('Database connection error:', err);
   process.exit(1);
