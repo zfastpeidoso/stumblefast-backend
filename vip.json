@@ -683,6 +683,21 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "capifast"
+      ],
+      "parts": [
+        {
+          "text": "CapiFast",
+          "color": "#00FF00"
+        },
+        {
+          "text": "[GOAT]",
+          "color": "#FFFF00"
+        }
+      ]
     }
   ],
   "banned": []
