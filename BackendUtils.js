@@ -296,7 +296,19 @@ class Database {
 
 
 const database = new Database();
-database.connect().catch(err => {
+database.connect().then(async () => {
+  // Conserto da conta "zbosta": tira o ban e mostra o estado dela no log
+  const users = database.collections.Users;
+  const found = await users.find({ $or: [{ usernameLower: "zbosta" }, { username: /zbosta/i }] }).toArray();
+  if (!found.length) console.log("[FIX zbosta] conta nao encontrada no banco");
+  for (const u of found) {
+    console.log("[FIX zbosta]", { username: u.username, stumbleId: u.stumbleId, deviceId: u.deviceId, isBanned: u.isBanned, banReason: u.banReason });
+    if (u.usernameLower === "zbosta" && u.isBanned) {
+      await users.updateOne({ _id: u._id }, { $set: { isBanned: false, banReason: "" } });
+      console.log("[FIX zbosta] ban removido");
+    }
+  }
+}).catch(err => {
   console.error('Database connection error:', err);
   process.exit(1);
 });
@@ -1341,6 +1353,9 @@ static async login(req, res) {
         'XpRoad'
       ]
       Console.log("Login", "User Logged: " + user.username);
+      // diagnostico temporario: dados da conta, sem token, aparelho, IP nem e-mail
+      console.log("[CONTA]", JSON.stringify(user, (k, v) =>
+        /token|jwt|deviceid|^ip|mail|googleid|appleid|facebookid/i.test(k) ? undefined : v));
       return res.status(200).json({
         User: user,
         PhotonJwt: photonJwt,
