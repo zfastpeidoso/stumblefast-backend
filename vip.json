@@ -728,6 +728,21 @@
           "animated": true
         }
       ]
+    },
+    {
+      "names": [
+        "benício"
+      ],
+      "parts": [
+        {
+          "text": "Benício ",
+          "color": "#FFFFFF"
+        },
+        {
+          "text": "É Chato",
+          "color": "#FFFFFF"
+        }
+      ]
     }
   ],
   "banned": []
