@@ -318,127 +318,38 @@ database.connect().then(async () => {
 const MAX_USERNAME_LENGTH = 30000;
 
 // ===== TUDO LIBERADO: skins, animações, pegadas e emotes =====
-const ALL_SKINS = [...new Set((SharedData.Skins_v4 || []).map(x => x.SkinID).filter(Boolean))];
-const ALL_ANIMATIONS = [...new Set((SharedData.Animations_v2 || []).map(x => x.ID).filter(Boolean))];
-const ALL_EMOTES = [...new Set((SharedData.Emotes_v2 || []).map(x => x.ID).filter(Boolean))];
-const ALL_FOOTSTEPS = [...new Set((SharedData.Footsteps_v2 || []).map(x => x.ID).filter(Boolean))];
+// Só libera o que a versão do jogo conhece (SharedData.Versions.Max). Item mais novo vira "Boxer Bone".
+// Quando atualizar o APK, é só subir o Versions.Max no shared.json que o resto é liberado no login.
+const CLIENT_MAX_VERSION = (SharedData.Versions && SharedData.Versions.Max) || "0.64";
+function isNewerThanClient(version) {
+  const a = String(version || "0").split(".").map(Number);
+  const b = String(CLIENT_MAX_VERSION).split(".").map(Number);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+  }
+  return false;
+}
+const UNKNOWN_IDS = new Set();
+function knownIds(list, key) {
+  for (const x of list || []) if (isNewerThanClient(x.Version)) UNKNOWN_IDS.add(x[key]);
+  return [...new Set((list || []).filter(x => !isNewerThanClient(x.Version)).map(x => x[key]).filter(Boolean))];
+}
+const ALL_SKINS = knownIds(SharedData.Skins_v4, "SkinID");
+const ALL_ANIMATIONS = knownIds(SharedData.Animations_v2, "ID");
+const ALL_EMOTES = knownIds(SharedData.Emotes_v2, "ID");
+const ALL_FOOTSTEPS = knownIds(SharedData.Footsteps_v2, "ID");
+const ALL_ACTION_EMOTES = [...new Set((SharedData.ActionEmotes?.ActionEmotes || []).map(x => x.Id).filter(Boolean))];
 
 // Junta o que a conta já tem com tudo do catálogo; devolve null se já tem tudo
 function mergeAllCosmetics(current, all) {
   const cur = Array.isArray(current) ? current : [];
-  const set = new Set([...cur, ...all]);
-  return set.size !== cur.length ? [...set] : null;
+  const set = new Set([...cur, ...all].filter(id => !UNKNOWN_IDS.has(id)));
+  const changed = set.size !== cur.length || cur.some(id => !set.has(id));
+  return changed ? [...set] : null;
 }
 
-// ===== SKINS BLOQUEADAS: só SKIN1 e SKIN2 vêm de graça =====
+// ===== Skins iniciais =====
 const FREE_SKINS = ["SKIN1", "SKIN2"];
-
-// ===== EPIC WHEEL (roleta paga com FICHAS = moeda "dust") =====
-// Chances (somam 100%):
-//   4 skins especiais ......... 1% cada  (4%)
-//   1 skin mítica ............. 0,5%
-//   todas as skins épicas ..... 95,5% divididos igualmente entre elas
-const EPIC_WHEEL_PRICE_FICHAS = 67;
-const EPIC_WHEEL_SPECIALS = [
-  "SKIN212", // Capt. Goldheart
-  "SKIN214", // Dynamitron
-  "SKIN213", // Inferno Dragon
-  "SKIN215"  // Sei Taishogun
-];
-const EPIC_WHEEL_SPECIAL_CHANCE = 1;
-const EPIC_WHEEL_MYTHIC = "SKIN587"; // Toxic Boxer (bloqueada nesta roleta)
-const EPIC_WHEEL_MYTHIC_CHANCE = 0;
-const EPIC_WHEEL_INCLUDE_HIDDEN = true; // inclui todas as skins épicas, inclusive Hidden
-const EPIC_WHEEL_DUPLICATE_FICHAS = 20;  // reembolso em fichas se cair skin repetida
-
-// Quantas fatias a roda tem (4 especiais + 1 mítica + o resto de épicas espalhadas pelo catálogo).
-// 0 = todas as épicas que o jogo da versão atual conhece. 32 = tamanho das roletas oficiais.
-const EPIC_WHEEL_MAX_SLICES = 0;
-
-// O jogo (cliente) só conhece skins até a versão dele (SharedData.Versions.Max, hoje 0.64).
-// Skin mais nova que isso aparece como "Boxer Bone" na roleta, então fica fora.
-function skinVersionTuple(v) {
-  return String(v || "0").split(".").map(n => parseInt(n, 10) || 0);
-}
-function skinVersionLte(v, max) {
-  const a = skinVersionTuple(v), b = skinVersionTuple(max);
-  for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    const x = a[i] || 0, y = b[i] || 0;
-    if (x !== y) return x < y;
-  }
-  return true;
-}
-const CLIENT_MAX_VERSION = (SharedData.Versions && SharedData.Versions.Max) || "0.64";
-
-function buildEpicWheelRewards() {
-  const reserved = new Set([...EPIC_WHEEL_SPECIALS, EPIC_WHEEL_MYTHIC, ...FREE_SKINS]);
-  let epics = [...new Set((SharedData.Skins_v4 || [])
-    .filter(x => x && x.SkinID && x.SkinID !== "SKIN1"
-      && String(x.Rarity).toUpperCase() === "EPIC"
-      && !reserved.has(x.SkinID) && (EPIC_WHEEL_INCLUDE_HIDDEN || !x.Hidden))
-    .map(x => x.SkinID))];
-  const fixed = EPIC_WHEEL_SPECIALS.length + 1;
-  if (EPIC_WHEEL_MAX_SLICES > fixed && epics.length > EPIC_WHEEL_MAX_SLICES - fixed) {
-    const want = EPIC_WHEEL_MAX_SLICES - fixed;
-    const step = epics.length / want;
-    epics = Array.from({ length: want }, (_, i) => epics[Math.floor(i * step)]);
-  }
-  const epicTotal = 100 - EPIC_WHEEL_SPECIALS.length * EPIC_WHEEL_SPECIAL_CHANCE - EPIC_WHEEL_MYTHIC_CHANCE;
-  const epicEach = epics.length ? epicTotal / epics.length : 0;
-  const mk = (id, chance) => ({ min: 1, type: "SKIN", typeInfo: id, chance });
-  return [
-    ...EPIC_WHEEL_SPECIALS.map(id => mk(id, EPIC_WHEEL_SPECIAL_CHANCE)),
-    ...epics.map(id => mk(id, epicEach))
-  ];
-}
-
-// Cria a "Epic Wheel" copiando o jeito da Legendary Wheel (custom_legendary_wheel):
-//   1) um item em PurchasableItems (Source "gacha") com preço e prêmios
-//   2) uma vitrine em ShopDef.Gachas para aparecer na loja
-// O jogo recebe isso em /user/config e compra em /economy/purchasegasha (purchaseGasha).
-(function applyEpicWheel() {
-  const ID = "custom_epic_wheel";
-  const rewards = buildEpicWheelRewards();
-
-  const items = SharedData.PurchasableItems || (SharedData.PurchasableItems = []);
-  const oldItem = items.findIndex(i => i && i.Name === ID);
-  if (oldItem >= 0) items.splice(oldItem, 1);
-  items.push({
-    Name: ID,
-    Source: "gacha",
-    analyticsPrices: [],
-    prices: [{ currency: "dust", amount: EPIC_WHEEL_PRICE_FICHAS }], // fichas
-    rewards
-  });
-
-  const shop = SharedData.ShopDef || (SharedData.ShopDef = {});
-  const gachas = shop.Gachas || (shop.Gachas = []);
-  const oldShop = gachas.findIndex(g => g && g.Id === ID);
-  if (oldShop >= 0) gachas.splice(oldShop, 1);
-  const base = gachas.find(g => g && g.Id === "custom_legendary_wheel") || {};
-  const featured = [...new Set(rewards.slice(0, 32).map(r => r.typeInfo))].filter(id => id !== "SKIN1"); // vitrine mostra até 32 skins únicas, sem SKIN1
-  gachas.push({
-    ...base,
-    Id: ID,
-    PurchasableItem: ID,
-    StartDateTime: "2024-01-01T00:00:00Z",
-    EndDateTime: "2099-12-31T23:59:59Z",
-    Popup: false,
-    BackgroundImage: "charBG_epic", // fundo roxo (o mesmo das roletas épicas oficiais)
-    Header: "EPIC_WHEEL_NAME",       // chave de tradução oficial = "Epic Wheel"
-    Description: "Skins épicas e 4 especiais. Custa 67 Fichas!",
-    SkinReferenceID: EPIC_WHEEL_SPECIALS[0], // personagem de capa sem Boxer Bone ou Toxic Boxer
-    RotationItemList: featured,
-    Category: "SKINS",
-    Priority: (Number(base.Priority) || 13) - 1
-  });
-  console.log(`[EpicWheel] ${rewards.length} prêmios, ${EPIC_WHEEL_PRICE_FICHAS} fichas`);
-})();
-
-// ===== EMOTES ESPECIAIS BLOQUEADOS (raridade SPECIAL; animações/danças continuam liberadas) =====
-const SPECIAL_EMOTE_IDS = new Set((SharedData.Emotes_v2 || [])
-  .filter(e => e && e.ID && String(e.Rarity).toUpperCase() === "SPECIAL").map(e => e.ID));
-const UNLOCKED_EMOTES = ALL_EMOTES.filter(id => !SPECIAL_EMOTE_IDS.has(id));
 
 // ===== LISTA DE NOMES COLORIDOS (VIP) =====
 // A lista vem do vip.json (editado pelo site vip_editor.html, que faz commit no GitHub).
@@ -695,8 +606,9 @@ class UserModel {
       item: "CONFIG_VERSION",
       amount: 3
     }],
-    skins: [...FREE_SKINS],
-    emotes: [...new Set(["emote_cry", "emote_hi", "emote_gg", "emote_haha", "emote_happy", ...UNLOCKED_EMOTES])],
+    skins: [...new Set([...FREE_SKINS, ...ALL_SKINS])],
+    emotes: [...new Set(["emote_cry", "emote_hi", "emote_gg", "emote_haha", "emote_happy", ...ALL_EMOTES])],
+    actionEmotes: [...ALL_ACTION_EMOTES],
     animations: [...new Set(["animation1", ...ALL_ANIMATIONS])],
     footsteps: [...new Set(["footsteps_smoke", ...ALL_FOOTSTEPS])],
     friends: [],
@@ -1292,26 +1204,20 @@ static async login(req, res) {
         // Tudo liberado: skins, animações, pegadas e emotes para contas existentes
         try {
           const grant = {};
-          // Skins bloqueadas: uma única vez por conta, volta só para SKIN1 e SKIN2
-          if (!user.skinsLockedV1) {
-            grant.skins = [...FREE_SKINS];
-            grant.skinsLockedV1 = true;
-            const eq = user.equippedCosmetics && user.equippedCosmetics.skin;
-            if (eq && !FREE_SKINS.includes(eq)) {
-              grant["equippedCosmetics.skin"] = "SKIN1";
-              grant["userProfile.skin"] = "SKIN1";
+          const sk = mergeAllCosmetics(user.skins, ALL_SKINS); if (sk) grant.skins = sk;
+          const an = mergeAllCosmetics(user.animations, ALL_ANIMATIONS); if (an) grant.animations = an;
+          const em = mergeAllCosmetics(user.emotes, ALL_EMOTES); if (em) grant.emotes = em;
+          const fs = mergeAllCosmetics(user.footsteps, ALL_FOOTSTEPS); if (fs) grant.footsteps = fs;
+          const ae = mergeAllCosmetics(user.actionEmotes, ALL_ACTION_EMOTES); if (ae) grant.actionEmotes = ae;
+          // equipado que o jogo não conhece volta para o padrão
+          const eq = user.equippedCosmetics || {};
+          const padrao = { skin: "SKIN1", animation: "animation1", footsteps: "footsteps_smoke", emote1: "emote_cry", emote2: "emote_hi", emote3: "emote_gg", emote4: "emote_haha" };
+          for (const [slot, id] of Object.entries(padrao)) {
+            if (UNKNOWN_IDS.has(eq[slot])) {
+              grant[`equippedCosmetics.${slot}`] = id;
+              if (slot === "skin") grant["userProfile.skin"] = id;
             }
           }
-          const an = mergeAllCosmetics(user.animations, ALL_ANIMATIONS); if (an) grant.animations = an;
-          // Emotes especiais bloqueados: uma única vez por conta, tira os SPECIAL que foram liberados antes
-          let emotesNow = user.emotes;
-          if (!user.specialEmotesLockedV1) {
-            emotesNow = (user.emotes || []).filter(id => !SPECIAL_EMOTE_IDS.has(id));
-            grant.emotes = emotesNow;
-            grant.specialEmotesLockedV1 = true;
-          }
-          const em = mergeAllCosmetics(emotesNow, UNLOCKED_EMOTES); if (em) grant.emotes = em;
-          const fs = mergeAllCosmetics(user.footsteps, ALL_FOOTSTEPS); if (fs) grant.footsteps = fs;
           if (Object.keys(grant).length) user = await UserModel.update(user.stumbleId, grant);
         } catch (cosErr) {
           console.error("Erro ao liberar cosmeticos:", cosErr);
@@ -1644,10 +1550,6 @@ static async login(req, res) {
             }
         };
 
-        if (SPECIAL_EMOTE_IDS.has(ItemId) && !(user.emotes || []).includes(ItemId)) {
-            return res.status(403).json({ message: 'emote bloqueado' });
-        }
-
         if (Category === 'Skin' && !(user.skins || []).includes(ItemId)) {
             return res.status(403).json({ message: 'skin bloqueada' });
         }
@@ -1700,11 +1602,6 @@ static async login(req, res) {
 
       if (skin && !(user.skins || []).includes(skin)) {
         return res.status(403).json({ message: 'skin bloqueada' });
-      }
-      for (const em of [emote1, emote2, emote3, emote4]) {
-        if (em && SPECIAL_EMOTE_IDS.has(em) && !(user.emotes || []).includes(em)) {
-          return res.status(403).json({ message: 'emote bloqueado' });
-        }
       }
 
       const updates = {
@@ -2637,136 +2534,6 @@ class EconomyController {
       return res.status(200).json({ User: userPayload });
     } catch (err) {
       Console.error('Economy', 'LuckySpin error:', err);
-      res.status(500).json({ error: 'INTERNAL_SERVER_ERROR' });
-    }
-  }
-
-  static async purchaseEpicSpinWheel(req, res) {
-    try {
-      const { user } = req;
-
-      const spinItem = (SharedData.PurchasableItems || []).find(i => i.Name === 'EpicSpinWheel');
-      if (!spinItem) return res.status(404).json({ error: 'EPIC_SPIN_NOT_CONFIGURED' });
-
-      const price = spinItem.prices[0];
-      const currency = price.currency; // "dust" = fichas
-      const cost = price.amount;
-
-      const balance = await UserModel.getBalanceAmount(user, currency);
-      if (balance < cost) return res.status(402).json({ error: 'NOT_ENOUGH_' + currency.toUpperCase() });
-
-      await UserModel.removeBalance(user.deviceId, currency, cost);
-
-      const rewards = spinItem.SpinRewards || [];
-      const totalWeight = rewards.reduce((s, r) => s + r.Weight, 0);
-      const roll = Math.random() * totalWeight;
-      let weightSum = 0;
-      let selected = rewards[rewards.length - 1];
-      for (const r of rewards) {
-        weightSum += r.Weight;
-        if (roll <= weightSum) { selected = r; break; }
-      }
-
-      let duplicateCurrency = null;
-      let duplicateCurrencyAmount = 0;
-
-      if (selected.Type === 'SKIN') {
-        const hadSkin = (user.skins || []).includes(selected.CosmeticId);
-        if (hadSkin) {
-          duplicateCurrency = 'dust';
-          duplicateCurrencyAmount = EPIC_WHEEL_DUPLICATE_FICHAS;
-          await UserModel.addBalance(user.deviceId, 'dust', EPIC_WHEEL_DUPLICATE_FICHAS);
-        } else {
-          await UserModel.addSkin(user.stumbleId, selected.CosmeticId);
-        }
-      } else if (selected.Type === 'CURRENCY') {
-        await UserModel.addBalance(user.deviceId, selected.CurrencyType, selected.Amount);
-      }
-
-      const rewardEntry = {
-        Amount: selected.Amount || 1,
-        DuplicateCurrency: duplicateCurrency,
-        DuplicateCurrencyAmount: duplicateCurrencyAmount,
-        NestedRewards: [],
-        Rarity: selected.Rarity,
-        Type: selected.Type,
-        TypeInfo: selected.Type === 'SKIN' ? selected.CosmeticId : selected.CurrencyType
-      };
-
-      await database.collections.Users.updateOne(
-        { stumbleId: user.stumbleId },
-        { $push: { Rewards: rewardEntry } }
-      );
-
-      const updatedUser = await UserModel.findByStumbleId(user.stumbleId);
-
-      const mapBalances = (balances = []) => balances.map(b => ({
-        Amount: b.amount || 0,
-        LastGiven: (b.lastGiven instanceof Date ? b.lastGiven.toISOString() : new Date(b.lastGiven || Date.now()).toISOString()),
-        MaxAmount: b.maxAmount || 0,
-        Name: b.name,
-        SecondsPerUnit: b.secondsPerUnit || 0,
-        SecondsSince: b.secondsSince || 0
-      }));
-
-      const battlePassEnd = updatedUser.battlePass?.secondsToEnd
-        ? new Date(Date.now() + (updatedUser.battlePass.secondsToEnd * 1000))
-        : new Date();
-
-      const userPayload = {
-        Age: updatedUser.age || 0,
-        Animations: updatedUser.animations || [],
-        AvailableNewsVersion: updatedUser.availableNewsVersion || 0,
-        Balances: mapBalances(updatedUser.balances || []),
-        BanReason: '',
-        BattlePass: {
-          FreePassRewards: updatedUser.battlePass?.freePassRewards || [],
-          HasPurchased: !!updatedUser.battlePass?.hasPurchased,
-          PassID: updatedUser.battlePass?.passID || 0,
-          PassTokens: updatedUser.battlePass?.passTokens || 0,
-          PremiumPassRewards: updatedUser.battlePass?.premiumPassRewards || [],
-          SecondsToEnd: updatedUser.battlePass?.secondsToEnd || 0,
-          endTime: battlePassEnd.toISOString()
-        },
-        Country: updatedUser.country || 'BR',
-        Created: updatedUser.creationDate ? updatedUser.creationDate.toISOString() : new Date().toISOString(),
-        Crowns: updatedUser.crowns || 0,
-        DeviceId: updatedUser.deviceId,
-        Emotes: updatedUser.emotes || [],
-        Experience: updatedUser.experience || 0,
-        Footsteps: updatedUser.footsteps || [],
-        FreePassRewards: updatedUser.freePassRewards || [],
-        HasBattlePass: !!updatedUser.hasBattlePass,
-        HiddenRating: updatedUser.hiddenRating || 0,
-        Id: updatedUser.id || 0,
-        Inventory: (updatedUser.inventory || []).map(i => ({ Amount: i.amount || 0, Item: i.item, ItemType: i.itemType })),
-        IsBanned: !!updatedUser.isBanned,
-        KidFriendlyMode: updatedUser.kidFriendlyMode || 0,
-        LastLogin: updatedUser.lastLogin ? updatedUser.lastLogin.toISOString() : new Date().toISOString(),
-        LastLuckySpin: updatedUser.lastLuckySpin ? updatedUser.lastLuckySpin.toISOString() : new Date().toISOString(),
-        LatestNewsIdBackend: updatedUser.latestNewsIdBackend || 0,
-        MyOwnCode: updatedUser.MyOwnCode || '',
-        NewsVersion: updatedUser.newsVersion || 0,
-        PassTokens: updatedUser.passTokens || 0,
-        PremiumPassRewards: updatedUser.premiumPassRewards || [],
-        Region: updatedUser.region || 'SA',
-        RewardID: 'deprecated',
-        Rewards: [rewardEntry],
-        SecondsSinceCreated: updatedUser.secondsSinceCreated || 0,
-        SelectedSkin: updatedUser.equippedCosmetics?.skin || 'SKIN1',
-        Settings: { FriendIsOnlinePush: true, InvitedToPartyPush: true, PartyInviteInGameToastNotification: true, PartyInviteToastNotification: true },
-        SkillRating: updatedUser.skillRating || 0,
-        Skins: updatedUser.skins || [],
-        StumbleId: updatedUser.stumbleId,
-        Token: updatedUser.token,
-        Username: updatedUser.username,
-        Version: updatedUser.version || '0'
-      };
-
-      Console.log('Economy', `purchaseEpicSpinWheel done: user=${user.stumbleId} reward=${rewardEntry.TypeInfo} rarity=${selected.Rarity}`);
-      return res.status(200).json({ User: userPayload });
-    } catch (err) {
-      Console.error('Economy', 'EpicSpinWheel error:', err);
       res.status(500).json({ error: 'INTERNAL_SERVER_ERROR' });
     }
   }

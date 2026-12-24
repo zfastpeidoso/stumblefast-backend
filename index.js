@@ -149,7 +149,6 @@ app.post('/economy/purchasegacha/:itemId', EconomyController.purchaseGasha);
 app.get('/economy/purchaseluckyspin', EconomyController.purchaseLuckySpin); 
 app.get('/economy/purchasedrop/:itemId/:count', EconomyController.purchaseDrop); 
 app.post('/economy/purchaseluckyspinwheel', EconomyController.purchaseLuckySpinWheel);
-app.post('/economy/purchaseepicspin', EconomyController.purchaseEpicSpinWheel);
 app.post('/economy/:currencyType/give/:amount', EconomyController.giveCurrency); 
 app.get('/missions', MissionsController.getMissions);
 app.post('/missions/:missionId/rewards/claim/v2', MissionsController.claimMissionReward);
