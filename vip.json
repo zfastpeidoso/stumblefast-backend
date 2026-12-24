@@ -165,29 +165,6 @@
     },
     {
       "names": [
-        "@splex_ph7"
-      ],
-      "parts": [
-        {
-          "text": "@splex_ph7",
-          "color": "#0000FF",
-          "italic": true,
-          "gradientTo": "#FFFFFF",
-          "animated": true
-        },
-        {
-          "text": "[W]",
-          "color": "#00FF00"
-        },
-        {
-          "text": "[CC]",
-          "color": "#FFFF00",
-          "sup": true
-        }
-      ]
-    },
-    {
-      "names": [
         "road."
       ],
       "parts": [
@@ -310,25 +287,6 @@
         },
         {
           "text": "[BOSS]",
-          "color": "#FFFF00",
-          "sup": true
-        }
-      ]
-    },
-    {
-      "names": [
-        "_lczinqz7"
-      ],
-      "parts": [
-        {
-          "text": "_lczinqz7",
-          "color": "#0000FF",
-          "italic": true,
-          "gradientTo": "#FFFFFF",
-          "animated": true
-        },
-        {
-          "text": "[CC]",
           "color": "#FFFF00",
           "sup": true
         }
