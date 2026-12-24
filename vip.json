@@ -700,6 +700,34 @@
           "sup": true
         }
       ]
+    },
+    {
+      "names": [
+        "noah"
+      ],
+      "parts": [
+        {
+          "text": "Noah ",
+          "color": "#FFFF00"
+        },
+        {
+          "text": "  Araújo Resende",
+          "color": "#FFFF00"
+        }
+      ]
+    },
+    {
+      "names": [
+        "mzx7"
+      ],
+      "parts": [
+        {
+          "text": "MZX7",
+          "color": "#BF00FF",
+          "gradientTo": "#0066FF",
+          "animated": true
+        }
+      ]
     }
   ],
   "banned": []
