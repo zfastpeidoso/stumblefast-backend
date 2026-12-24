@@ -686,34 +686,18 @@
     },
     {
       "names": [
-        "capifast"
+        "capifastz"
       ],
       "parts": [
         {
-          "text": "CapiFast",
-          "color": "#00FF00"
+          "text": "CapiFastz",
+          "color": "#00FF00",
+          "italic": true
         },
         {
           "text": "[GOAT]",
-          "color": "#FFFF00"
-        }
-      ]
-    },
-    {
-      "names": [
-        "te amo zfast"
-      ],
-      "parts": [
-        {
-          "text": "TE AMO ZFAST",
-          "color": "#FF00FF"
-        },
-        {
-          "text": "VIP",
-          "color": "#8A2BE2",
-          "sup": true,
-          "gradientTo": "#FF3D81",
-          "animated": true
+          "color": "#FFFF00",
+          "sup": true
         }
       ]
     }
