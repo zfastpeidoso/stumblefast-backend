@@ -731,18 +731,16 @@
     },
     {
       "names": [
-        "benício"
+        "n0ah"
       ],
       "parts": [
         {
-          "text": "Benício ",
-          "color": "#FFFFFF",
-          "gradientTo": "#000000",
-          "animated": true
+          "text": "N0ah ",
+          "color": "#FFFF00"
         },
         {
-          "text": "É Chato",
-          "color": "#000000"
+          "text": "Araujo",
+          "color": "#FFFF00"
         }
       ]
     }
