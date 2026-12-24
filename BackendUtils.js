@@ -3264,6 +3264,12 @@ class NewsController {
         .sort({ timestamp: -1 })
         .toArray();
 
+      // noticias escritas pelo painel (news.json)
+      try {
+        newsList.push(...JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'news.json'), 'utf8')));
+        newsList.sort((a, b) => b.timestamp - a.timestamp);
+      } catch (e) {}
+
       const news = newsList.map(news => {
         const ts = news.timestamp;
         const isMs = ts > 9999999999;
