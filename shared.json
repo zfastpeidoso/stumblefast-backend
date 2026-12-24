@@ -255602,6 +255602,16 @@
       "Version": "0.68",
       "Tier": 6,
       "RequiredShards": 0
+    },
+    {
+      "SkinID": "SKIN1536",
+      "IsFallback": false,
+      "Hidden": false,
+      "NoGacha": true,
+      "FriendlyName": "Pepino",
+      "Rarity": "COMMON",
+      "Tier": 1,
+      "RequiredShards": 0
     }
   ],
   "SupportSettings": {
@@ -255631,7 +255641,7 @@
     "LUCKY_SPIN_DAILY_RESET_OCCURRED": true,
     "GLOBAL_LTC_EVENT_GIZMO_RESET_OCCURRED": true
   },
-  "_SharedVersion": 14388,
+  "_SharedVersion": 14389,
   "PhotonSettings": {
     "ClientDisconnectTimeoutMillis": 24000,
     "ClientSentCountAllowance": 7,
@@ -445673,7 +445683,7 @@
     "GemPurchase": {
       "Name": "250 gemas",
       "Amount": 250,
-      "Price": 5.0,
+      "Price": 5,
       "Currency": "BRL",
       "DisplayPrice": "R$ 5,00",
       "PaymentMethod": "PIX",
