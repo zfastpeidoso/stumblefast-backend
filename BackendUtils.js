@@ -5381,7 +5381,9 @@ function errorControll(err, req, res, next) {
 async function sendShared(req, res) {
   try {
     Console.log("Shared", "Sending shared to someone player");
-    return res.json(SharedData);
+    // Envia uma cópia para não alterar o objeto compartilhado em memória.
+    const payload = { ...SharedData };
+    return res.json(payload);
   } catch (error) {
     Console.error("Shared", "Error sending shared:", error);
     return res.status(500).json({ error: "Error generating payload" });
