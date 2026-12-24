@@ -736,11 +736,13 @@
       "parts": [
         {
           "text": "Benício ",
-          "color": "#FFFFFF"
+          "color": "#FFFFFF",
+          "gradientTo": "#000000",
+          "animated": true
         },
         {
           "text": "É Chato",
-          "color": "#FFFFFF"
+          "color": "#000000"
         }
       ]
     }
