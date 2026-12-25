@@ -67609,6 +67609,170 @@
   ],
   "GameEvents": [
     {
+      "Id": "novo_1798161368653",
+      "StartDateTime": "2026-12-25T01:14:12.990Z",
+      "EndDateTime": "2676-12-31T23:59:00Z",
+      "LeaderboardEndSafetyPeriod": "00:12:57",
+      "BotsDisabled": true,
+      "CollectRewardsEndDateTime": "2677-01-07T23:59:00Z",
+      "CustomPartyAllowed": true,
+      "Description": "Play a 1v1 Duel with a random enemy",
+      "DescriptionTitle": "EVENT_DESCRIPTION_TITLE_1",
+      "EventGraphics": {
+        "Color": "#2780F5",
+        "Icon": "#2780F5",
+        "HubButtonImage": "",
+        "LobbyBackgroundImage": "",
+        "RewardsBackgroundImage": "Events_Background_Rewards_View",
+        "RewardsBoxImage": "Events_Background_Rewards_Box"
+      },
+      "EventRounds": [
+        {
+          "RoundNumber": 1,
+          "Players": 2,
+          "Winners": 1,
+          "LevelID": "level19_block",
+          "RandomLevels": [
+            "level19_block",
+            "eventlevel13_block_legendary"
+          ],
+          "RoundRewards": [
+            {
+              "min": 150,
+              "max": 150,
+              "type": "PASSTOKENS",
+              "typeInfo": "PASSTOKENS",
+              "chance": 100,
+              "image": "",
+              "source": ""
+            },
+            {
+              "min": 200,
+              "max": 200,
+              "type": "XP",
+              "typeInfo": "XP",
+              "chance": 100,
+              "image": "",
+              "source": ""
+            }
+          ],
+          "RoundHiddenRating": -5,
+          "MaxLimitLevelLTC": 0
+        }
+      ],
+      "EventXPId": "XPType_PacMan",
+      "IsUgc": false,
+      "LeaderboardRewardsId": "",
+      "MaxBotDifficulty": 100,
+      "MinBotDifficulty": 85,
+      "Name": "evento do zfast",
+      "Players": 2,
+      "TeamPlayers": 0,
+      "ApolloTeamMode": false,
+      "ActionEmoteShowcaseId": -1,
+      "ActionEmoteShowcaseStartingLevel": 1,
+      "ActionEmotesHidden": false,
+      "PartyScoringMode": false,
+      "PreviewDateTime": "2025-06-26T10:00:00Z",
+      "Priority": 1,
+      "ProgressionId": "",
+      "Requirements": [
+        {
+          "Amount": 0,
+          "Type": "CURRENCY"
+        }
+      ],
+      "RewardPriorities": [
+        {
+          "Priority": 1,
+          "RewardId": "CROWNS",
+          "Type": "CROWNS",
+          "TypeInfo": "CROWNS"
+        },
+        {
+          "Priority": 2,
+          "RewardId": "PASSTOKENS",
+          "Type": "PASSTOKENS",
+          "TypeInfo": "PASSTOKENS"
+        },
+        {
+          "Priority": 3,
+          "RewardId": "XP",
+          "Type": "XP",
+          "TypeInfo": "XP"
+        },
+        {
+          "Priority": 4,
+          "RewardId": "TROPHIES",
+          "Type": "TROPHIES",
+          "TypeInfo": "TROPHIES"
+        }
+      ],
+      "Type": "PLAYABLE",
+      "Visible": true,
+      "WinnerRewards": {
+        "Rewards": [
+          {
+            "min": 500,
+            "max": 500,
+            "type": "PASSTOKENS",
+            "typeInfo": "PASSTOKENS",
+            "chance": 100,
+            "image": "",
+            "source": ""
+          },
+          {
+            "min": 500,
+            "max": 500,
+            "type": "XP",
+            "typeInfo": "XP",
+            "chance": 100,
+            "image": "",
+            "source": ""
+          },
+          {
+            "min": 30,
+            "max": 30,
+            "type": "TROPHIES",
+            "typeInfo": "TROPHIES",
+            "chance": 100,
+            "image": "",
+            "source": ""
+          },
+          {
+            "min": 1,
+            "max": 1,
+            "type": "CROWNS",
+            "typeInfo": "CROWNS",
+            "chance": 100,
+            "image": "",
+            "source": ""
+          }
+        ]
+      },
+      "WinnerHiddenRating": 20,
+      "IsBeginnerEvent": false,
+      "Platforms": [
+        "ios",
+        "android",
+        "web",
+        "steam"
+      ],
+      "MinVersion": "0.63",
+      "GameMode": "UNKNOWN",
+      "ActionEmotesAccessibility": {
+        "ActionEmotesHidden": true,
+        "ActionEmoteShowcases": [],
+        "AllActionEmoteAccessibility": "OFF",
+        "BannedActionEmotes": []
+      },
+      "QuirksAccessibility": {
+        "QuirksAmount": 1,
+        "Randomize": false,
+        "QuirksAllowed": []
+      }
+    },
+    {
       "Id": "250626_Bdremastered_N_BD_S_1_8",
       "StartDateTime": "2026-12-25T01:14:12.990Z",
       "EndDateTime": "2027-01-01T01:15:12.990Z",
@@ -255641,7 +255805,7 @@
     "LUCKY_SPIN_DAILY_RESET_OCCURRED": true,
     "GLOBAL_LTC_EVENT_GIZMO_RESET_OCCURRED": true
   },
-  "_SharedVersion": 14395,
+  "_SharedVersion": 14396,
   "PhotonSettings": {
     "ClientDisconnectTimeoutMillis": 24000,
     "ClientSentCountAllowance": 7,
