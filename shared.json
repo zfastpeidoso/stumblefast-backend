@@ -67610,8 +67610,8 @@
   "GameEvents": [
     {
       "Id": "250626_Bdremastered_N_BD_S_1_8",
-      "StartDateTime": "2025-12-21T10:00:00Z",
-      "EndDateTime": "2024-12-26T10:00:00Z",
+      "StartDateTime": "2026-12-25T01:14:12.990Z",
+      "EndDateTime": "2027-01-01T01:15:12.990Z",
       "LeaderboardEndSafetyPeriod": "00:12:57",
       "BotsDisabled": true,
       "CollectRewardsEndDateTime": "2027-07-03T10:00:00Z",
@@ -255641,7 +255641,7 @@
     "LUCKY_SPIN_DAILY_RESET_OCCURRED": true,
     "GLOBAL_LTC_EVENT_GIZMO_RESET_OCCURRED": true
   },
-  "_SharedVersion": 14394,
+  "_SharedVersion": 14395,
   "PhotonSettings": {
     "ClientDisconnectTimeoutMillis": 24000,
     "ClientSentCountAllowance": 7,
