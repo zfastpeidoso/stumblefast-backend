@@ -241556,13 +241556,13 @@
   },
   "Skins_v4": [
     {
-      "SkinID": "SKIN6767",
+      "SkinID": "SKIN1",
       "IsFallback": false,
       "Hidden": false,
       "NoGacha": true,
       "FriendlyName": "Boxer Bone",
-      "Rarity": "COMMON",
-      "Tier": 0,
+      "Rarity": "SPECIAL",
+      "Tier": 6,
       "RequiredShards": 0
     },
     {
@@ -253219,7 +253219,7 @@
       "RequiredShards": 65
     },
     {
-      "SkinID": "SKIN1",
+      "SkinID": "SKIN77",
       "IsFallback": false,
       "Hidden": false,
       "NoGacha": false,
@@ -255641,7 +255641,7 @@
     "LUCKY_SPIN_DAILY_RESET_OCCURRED": true,
     "GLOBAL_LTC_EVENT_GIZMO_RESET_OCCURRED": true
   },
-  "_SharedVersion": 14392,
+  "_SharedVersion": 14393,
   "PhotonSettings": {
     "ClientDisconnectTimeoutMillis": 24000,
     "ClientSentCountAllowance": 7,
