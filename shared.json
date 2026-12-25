@@ -241561,8 +241561,8 @@
       "Hidden": false,
       "NoGacha": true,
       "FriendlyName": "Boxer Bone",
-      "Rarity": "SPECIAL",
-      "Tier": 6,
+      "Rarity": "COMMON",
+      "Tier": 0,
       "RequiredShards": 0
     },
     {
@@ -255641,7 +255641,7 @@
     "LUCKY_SPIN_DAILY_RESET_OCCURRED": true,
     "GLOBAL_LTC_EVENT_GIZMO_RESET_OCCURRED": true
   },
-  "_SharedVersion": 14393,
+  "_SharedVersion": 14394,
   "PhotonSettings": {
     "ClientDisconnectTimeoutMillis": 24000,
     "ClientSentCountAllowance": 7,
