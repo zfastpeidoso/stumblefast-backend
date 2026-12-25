@@ -253219,7 +253219,7 @@
       "RequiredShards": 65
     },
     {
-      "SkinID": "SKIN77",
+      "SkinID": "SKIN1",
       "IsFallback": false,
       "Hidden": false,
       "NoGacha": false,
@@ -255641,7 +255641,7 @@
     "LUCKY_SPIN_DAILY_RESET_OCCURRED": true,
     "GLOBAL_LTC_EVENT_GIZMO_RESET_OCCURRED": true
   },
-  "_SharedVersion": 14391,
+  "_SharedVersion": 14392,
   "PhotonSettings": {
     "ClientDisconnectTimeoutMillis": 24000,
     "ClientSentCountAllowance": 7,
