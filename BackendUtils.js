@@ -3771,7 +3771,7 @@ colourData: {
   static  getActive(req, res) {
     try {
       const now = new Date();
-      res.status(200).json(TournamentXController.getDebugList());
+      res.status(200).json({ AreAdditionalTournamentsVersionRestricted: false, UserActiveTournaments: TournamentXController.getDebugList() });
     } catch (err) {
       console.error("erro:", err);
       res.status(500).json({ message: "erro interno" });
