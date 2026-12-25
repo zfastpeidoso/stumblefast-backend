@@ -241560,7 +241560,7 @@
       "IsFallback": false,
       "Hidden": false,
       "NoGacha": true,
-      "FriendlyName": "Boxer Bone",
+      "FriendlyName": "Boxer Pepino",
       "Rarity": "COMMON",
       "Tier": 0,
       "RequiredShards": 0
@@ -255641,7 +255641,7 @@
     "LUCKY_SPIN_DAILY_RESET_OCCURRED": true,
     "GLOBAL_LTC_EVENT_GIZMO_RESET_OCCURRED": true
   },
-  "_SharedVersion": 14389,
+  "_SharedVersion": 14390,
   "PhotonSettings": {
     "ClientDisconnectTimeoutMillis": 24000,
     "ClientSentCountAllowance": 7,
