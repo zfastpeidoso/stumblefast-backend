@@ -104,6 +104,7 @@ app.get("/debug/torneio/:n", (req, res) => {
   res.send("variante de torneio = " + TournamentXController.debugVariant);
 });
 
+app.use(require("./TournamentAdmin"));
 app.use(authenticate);
 app.use(require("./LegacyUtils"));
 

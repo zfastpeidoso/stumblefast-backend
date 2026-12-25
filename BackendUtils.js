@@ -3407,7 +3407,7 @@ function createMiniRankedTournament(id, nameKey, descriptionKey, players, priori
     type: 1,
     isEnabled: true,
     minVersion: "0.64",
-    startTime: new Date(),
+    startTime: new Date("2024-03-06T10:00:00Z"),
     endTime: new Date(Date.now() + 5 * 365 * 24 * 60 * 60 * 1000),
     nameKey,
     descriptionKey,
@@ -3463,7 +3463,7 @@ class TournamentXController {
       type: 1,
       isEnabled: true,
       minVersion: "0.64",
-      startTime: new Date(),
+      startTime: new Date("2024-03-06T10:00:00Z"),
       endTime: new Date(Date.now() + 5 * 365 * 24 * 60 * 60 * 1000),
       nameKey: "BD 1v1 Duel",
       descriptionKey: "Prove your skills in 1v1 matches, win games, win prizes!",
@@ -3530,7 +3530,7 @@ colourData: {
       type: 1,
       isEnabled: true,
       minVersion: "0.64",
-      startTime: new Date(),
+      startTime: new Date("2024-03-06T10:00:00Z"),
       endTime: new Date(Date.now() + 5 * 365 * 24 * 60 * 60 * 1000),
       nameKey: "LBD 1v1 Duel",
       descriptionKey: "Compete in free-for-all matches, be the last one standing to win!",
@@ -3605,7 +3605,7 @@ colourData: {
       type: 1,
       isEnabled: true,
       minVersion: "0.64",
-      startTime: new Date(),
+      startTime: new Date("2024-03-06T10:00:00Z"),
       endTime: new Date(Date.now() + 5 * 365 * 24 * 60 * 60 * 1000),
       nameKey: "1v1 RC MAPS",
       descriptionKey: "Race through challenging RC maps, be the first to cross the finish line!",
@@ -5431,6 +5431,7 @@ async function getAppId(req, res) {
 
 
 module.exports = {
+  database,
   Database,
   database,
   UserModel,
